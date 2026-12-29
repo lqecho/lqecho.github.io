@@ -1,0 +1,28 @@
+{
+  "title": "RUA-R1 精读：统一工具、异构训练与机器人泛化",
+  "subtitle": "把可靠的几何工具、异构模拟经验和训练调度放在一起，看机器人策略如何学习闭环操作。",
+  "description": "从交互接口、有效训练批次到真机评测，保留原图、公式与证据边界的完整阅读笔记。",
+  "paperDate": "2026-12-24",
+  "tags": [
+    "机器人学习",
+    "强化学习",
+    "工具调用"
+  ],
+  "equations": [
+    {
+      "latex": "A_i=R_i-\\frac{1}{G}\\sum_{m=1}^{G}R_m.",
+      "asset": "assets/equation-1.svg",
+      "alt": "组内优势等于当前回报减去组内回报均值"
+    },
+    {
+      "latex": "w=\\frac{\\pi_{\\mathrm{recomp}}}{\\pi_{\\mathrm{behav}}},\\qquad\nr=\\frac{\\pi_{\\theta}}{\\pi_{\\mathrm{recomp}}}.",
+      "asset": "assets/equation-2.svg",
+      "alt": "异步行为比与本轮优化比的定义"
+    }
+  ],
+  "inlineMath": {
+    "10^{-6}": "10⁻⁶"
+  },
+  "paperUrl": "https://arxiv.org/abs/2612.41437v1",
+  "pdf": "https://arxiv.org/pdf/2612.41437v1"
+}

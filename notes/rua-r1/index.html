@@ -1,0 +1,257 @@
+<!doctype html><html lang="zh-CN" class="article-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从交互接口、有效训练批次到真机评测，保留原图、公式与证据边界的完整阅读笔记。"><meta name="color-scheme" content="light dark"><meta name="site-release" content="qingque-tyndall-20261229"><title>RUA-R1 精读：统一工具、异构训练与机器人泛化 – 青雀行</title><link rel="stylesheet" href="../../assets/notes/style.css"><link rel="stylesheet" href="../../assets/notes/adaptations.css"><script src="../../assets/notes/theme.js"></script><script src="../../assets/notes/site-nav.js" defer></script></head><body class="no-sidebar article-page has-article-toc"><a class="article-skip-link" href="#main">跳至正文</a><header class="article-masthead"><a class="article-brand" href="../../index.html" aria-label="青雀行首页" title="青雀行"><svg class="article-robot" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="article-robot-body"><path class="article-robot-antenna" d="M24 14V7"/><circle class="article-robot-antenna-tip" cx="24" cy="5" r="2.5"/><rect class="article-robot-ear" x="3.5" y="23" width="5" height="8" rx="2.5"/><rect class="article-robot-ear" x="39.5" y="23" width="5" height="8" rx="2.5"/><rect class="article-robot-face" x="7.5" y="13" width="33" height="25" rx="9"/><circle class="article-robot-eye" cx="17.5" cy="25" r="2.5"/><circle class="article-robot-eye" cx="30.5" cy="25" r="2.5"/><path class="article-robot-smile" d="M20 31c2.2 2 5.8 2 8 0"/></g></svg></a><nav aria-label="网站导航"><a href="../../index.html" data-shortcut="h" aria-keyshortcuts="H"><span class="nav-key" aria-hidden="true">[H]</span>首页</a><a href="../../research/index.html" data-shortcut="r" aria-keyshortcuts="R" aria-current="page"><span class="nav-key" aria-hidden="true">[R]</span>研究</a><a href="../../blog/index.html" data-shortcut="b" aria-keyshortcuts="B"><span class="nav-key" aria-hidden="true">[B]</span>随笔</a><a href="../../about/index.html" data-shortcut="a" aria-keyshortcuts="A"><span class="nav-key" aria-hidden="true">[A]</span>关于</a></nav><div class="article-header-actions"><button class="theme-toggle" type="button" data-theme-toggle data-lang="zh-CN" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 14a8.7 8.7 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg><span data-theme-label>主题</span></button></div></header><div class="article-hero-shell"><header class="article-hero"><div class="article-hero-category"><span aria-hidden="true">[ R ]</span>研究笔记</div><h1>RUA-R1 精读：统一工具、异构训练与机器人泛化</h1><p class="article-deck">把可靠的几何工具、异构模拟经验和训练调度放在一起，看机器人策略如何学习闭环操作。</p><dl class="article-facts"><div><dt>作者</dt><dd>lqecho</dd></div><div><dt>更新日期</dt><dd><time datetime="2026-12-29">2026-12-29</time><small>原论文 2026-12-24</small></dd></div><div><dt>预计阅读</dt><dd data-reading-time>—</dd></div></dl><div class="article-hero-bottom"><ul class="article-topics" aria-label="主题"><li><a href="../../research/index.html">机器人学习</a></li><li><a href="../../research/index.html">强化学习</a></li><li><a href="../../research/index.html">工具调用</a></li></ul></div></header></div><div class="article-progress" aria-hidden="true"><span class="article-progress-bar"></span></div><button class="article-toc-trigger" type="button" aria-label="打开目录" aria-controls="article-toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4V6Zm4 0h12v2H8V6ZM4 11h2v2H4v-2Zm4 0h12v2H8v-2ZM4 16h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg><span>目录</span></button><button class="article-toc-overlay" type="button" aria-label="关闭目录" tabindex="-1"></button><div class="article-reading-shell"><aside class="article-toc" id="article-toc" aria-label="文章导航" aria-hidden="true"><div class="article-toc-nav"><nav aria-label="网站导航"><a href="../../index.html">首页</a><a href="../../research/index.html" class="is-current">研究</a><a href="../../blog/index.html">随笔</a></nav><button class="article-toc-close" type="button" aria-label="关闭目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 5.3 12 12-1.4 1.4-12-12 1.4-1.4Zm10.6 0 1.4 1.4-12 12-1.4-1.4 12-12Z"/></svg></button></div><div class="article-toc-heading"><span>目录</span><span class="article-toc-depth">本文导航</span></div><nav class="article-toc-scroll" aria-label="本文目录"><ul class="article-toc-list" id="article-toc-list"><li class="toc-level-2"><a class="article-toc-link" href="#section-1">精华</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-2">1. 研究背景/问题</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-3">2. 主要方法/创新点</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-4">2.1 先看整体：统一工具接口，保留环境差异</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-5">2.2 RUA-Harness：模型负责决策，工具负责测量与执行</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-6">2.3 DAGPO：联合学习查询与动作，并处理异步数据</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-7">2.4 RUA-Infra：维护实际进入更新的多样性</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-8">2.5 训练与部署的配置分开看</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-9">3. 核心结果/发现</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-10">3.1 主结果及统计口径</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-11">3.2 异构经验与样本效率</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-12">3.3 交互预算与推理开销</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-13">3.4 真机与一般能力</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-14">3.5 我的判断：最值得保留的结论</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-15">4. 局限性</a></li></ul></nav><div class="article-reading-status"><div class="article-reading-meter" aria-hidden="true"><span></span></div><span class="article-reading-percent">0%</span><span>已阅读</span></div></aside><div id="main" role="main" class="wrapper-content withtoc"><div class="container"><article class="posts paper-figures"><div class="entry"><p class="source-links"><a href="https://arxiv.org/abs/2612.41437v1" target="_blank" rel="noopener noreferrer">论文原文</a><a href="https://arxiv.org/pdf/2612.41437v1" target="_blank" rel="noopener noreferrer">PDF</a><a href="article.md">Markdown</a></p><p>———用统一的机器人交互工具、异构模拟经验和有效训练批次，学习跨环境的闭环操作策略</p>
+<p>📄 <strong>Paper</strong>: <a href="https://arxiv.org/abs/2612.41437v1">arXiv:2612.41437v1</a> · <a href="https://rua-r1.github.io">项目主页</a> · <a href="https://github.com/RLinf/RLinf/tree/reproduce/rua-r1">代码</a> · <a href="https://huggingface.co/RLinf/RUA-R1">模型</a></p>
+<p>阅读依据：论文 v1 预印本，首页日期 2026-12-24，共 45 页；下文页码均指 PDF 物理页码。文中的结果为论文报告，本文未复现训练；首页没有正式录用信息，按预印本记录。</p>
+<h2 id="section-1">精华</h2>
+<ol>
+<li>把可靠的几何测量、坐标变换和低层控制做成工具，可以让强化学习集中学习何时查询、怎样组合动作以及失败后如何纠正，而不必同时解决所有层级的问题。</li>
+<li>跨模拟器训练的价值在于让相机、外观、运动学和控制动力学同时变化，削弱固定环境里有效的二维视觉捷径；真正重要的是这些差异是否仍出现在过滤后的训练批次里。</li>
+<li>课程采样和异步调度共同决定有效学习信号：已经全会与完全不会的任务都可能产生零方差组，快环境又会挤占慢环境，因此训练分布需要在任务层与批次层同时维护。</li>
+<li>动作分块、按需查询与有限上下文管理共同减少交互开销，较长的测试时预算才更可能被用于纠错，而不是重复无效尝试。</li>
+<li>论文的强证据是受控设置下的目标域样本效率和 OOD 表现；最终七模拟器结果、不同先前方法的均值和小样本真机速度都需要连同各自评测口径解读。</li>
+</ol>
+<hr>
+<h2 id="section-2">1. 研究背景/问题</h2>
+<p>机器人使用智能体（Robot-Use Agent，RUA）让视觉语言模型通过工具调用观察、测量和操纵机器人。仅在一个模拟器内增加任务，可能仍让策略依赖固定相机与桌面的视觉捷径；跨模拟器扩展又会引入不同坐标、控制器、运行耗时和奖励稀疏程度，因此本文把交互接口、学习算法和训练基础设施一起设计。（第 1–4 页）</p>
+<hr>
+<h2 id="section-3">2. 主要方法/创新点</h2>
+<h3 id="section-4">2.1 先看整体：统一工具接口，保留环境差异</h3>
+<p>RUA-R1 从已预训练的 Qwen3.8-27B 出发，利用 RUA-Harness 与环境闭环交互，使用 DAGPO 根据在线试验结果更新同一个策略，并由 RUA-Infra 管理异步数据与模拟器配额。这里的“无示范”指不使用机器人轨迹 SFT 示范；预训练视觉语言模型、冻结的分割服务、标定几何和低层控制器仍是系统的重要前提。（第 3–8、13 页）</p>
+<div align="center">
+  <img src="images/RUA-R1-architecture.webp" width="100%" />
+<figcaption>原文 Figure 3，第 4 页：交互工具、学习算法与训练调度三部分共同组成系统。工具输出结构化测量和执行反馈，策略在多轮交互中选择查询或动作。</figcaption>
+</div>
+
+<h3 id="section-5">2.2 RUA-Harness：模型负责决策，工具负责测量与执行</h3>
+<p><strong>输入</strong>是语言目标、RGB-D 图像、机器人自身状态和最近交互历史；<strong>处理</strong>是让模型每轮产生一次结构化工具选择；<strong>输出</strong>是只读几何查询或由多个基本动作组成的执行块，并把工具结果送回下一轮。（第 5–8 页）</p>
+<p><strong>统一坐标与 TCP。</strong> 各机器人都映射到基座坐标系，前方为正 X、左侧为正 Y、上方为正 Z，位置统一以厘米表示，姿态以弧度表示；抓取 TCP 放在两指接触垫内侧的中间，而非各机器人不同的法兰原点。夹爪开度归一化到 0–1，但模型仍能获得实际夹爪间隙和动作跟踪误差；这些约定减少了跨形态转换时的语义歧义，并没有把底层动力学替换成同一种模拟。（第 6 页）</p>
+<p><strong>主动几何感知。</strong> <code>segment</code> 调用冻结的 SAM 3，随后用相机标定和深度图反投影到三维；返回中心、顶部高度、尺寸分位数和主轴朝向等紧凑 JSON。<code>back_project</code> 可按像素、区域或已有掩码进一步测量，<code>view_env</code> 则刷新视图；这些只读查询本身不推进物理时间。（第 6–7 页）</p>
+<p>这里的“中心”和“尺寸”是<strong>可见表面点云的坐标中位数和分位数范围</strong>，不等于完整物体的真实几何中心或无遮挡尺寸。工具调用仍需正确的相机标定、深度质量和分割结果，因此“有工具”不意味着几何测量没有误差。（第 7 页，公式 4）</p>
+<blockquote>
+<p><strong>直观例子（说明性示例，不是论文实验数据）：</strong> RGB 图像中“向右 20 个像素”在不同相机下可能对应不同的物理距离。工具利用深度和标定返回“物体位于基座前方 32 厘米、左侧 6 厘米、顶部高 4 厘米”，策略就可以围绕共同的三维含义规划；具体的像素反投影由工具计算，策略学习何时值得查询以及如何使用结果。</p>
+</blockquote>
+<p><strong>动作分块与有条件中断。</strong> 常规任务每次最多组合 4 个原子动作，例如靠近、下降、闭合、抬起；RoboPaint 的上限为 16。若移动动作因阻挡或逆运动学问题未完成，剩余动作立即中断；夹爪因为夹到物体而未完全闭合则允许继续抬起，这样不会把正常接触误当成运动失败。（第 5、8 页）</p>
+<p><strong>上下文压缩。</strong> 历史未超阈值时仅追加消息以复用 KV 缓存；超过压缩阈值后，固定保留任务目标和初始观测，再保留近期交互窗口，并为训练封存此前的前缀链。训练阈值为 48k token，部署阈值为 115k、总上下文窗口为 128k；这是保留锚点的滑动窗口，不是另一个模型生成自然语言摘要，也不是整个 episode 的累计输出上限。（第 8、34–35 页）</p>
+<p>一次抓取的数据流可以写成：<code>语言目标＋RGB-D＋状态 → 查询物体可见表面几何 → 选择夹爪姿态与动作块 → 控制器执行 → 读取姿态误差、夹爪间隙和新视图 → 必要时重规划</code>。感知查询与动作执行都由同一高层策略选择，低层控制器仍负责高频运动。（第 5–8 页）</p>
+<h3 id="section-6">2.3 DAGPO：联合学习查询与动作，并处理异步数据</h3>
+<p>策略的决策空间同时包含感知查询和执行动作，因此轨迹最终的任务结果会给两类决策提供学习信号。SAM 3 本身保持冻结，被更新的是何时调用工具、如何据此决策的视觉语言策略。（第 8 页）</p>
+<p><strong>奖励与有效组。</strong> 每个任务采集 8 次 rollout；物理任务分数与用于优化的塑形回报分开保存。物理得分不全是二元成功：RoboLab-120 和 RoboDojo 允许子目标进度分，失败 episode 的进度分最多 0.5，RoboPaint 使用连续画布相似度；判断组内是否无差异，首先看这些原始物理得分。（第 8–9、35 页）</p>
+<p>未截断时，优化回报为物理得分扣除长度惩罚后与 0 取最大；长度惩罚取整条轨迹中<strong>最严重单轮</strong>超过软阈值的程度，不是所有轮的 token 相加。软阈值 3,072、硬上限 8,192、惩罚权重 0.15，硬截断回报为 −0.1；用原始物理分过滤，能防止把“全失败，只是有些输出被截断”的组误当成有用的任务进展差异。（第 9、35 页）</p>
+<p>组内优势采用均值中心化，未做组内标准差归一化：</p>
+<div class="note-equation"><a href="assets/equation-1.svg" target="_blank" rel="noopener"><img src="assets/equation-1.svg" alt="组内优势等于当前回报减去组内回报均值"></a></div>
+
+<blockquote>
+<p><strong>直观例子：</strong> 在二元成功奖励下，8 次尝试全失败或全成功，物理得分没有组内差异，会被过滤；若 4 成功、4 失败且没有长度惩罚，成功轨迹的优势为 0.5，失败轨迹为 −0.5。同一轨迹的查询与动作输出共享优势，并没有额外给每个查询标注一个独立的因果奖励。</p>
+</blockquote>
+<p><strong>三策略校正。</strong> 异步采集意味着一条轨迹可能由较旧的行为策略产生；DAGPO 再引入本轮更新开始时重新计算的锚点策略，把“数据旧了多少”和“本轮参数走了多远”拆开：</p>
+<div class="note-equation"><a href="assets/equation-2.svg" target="_blank" rel="noopener"><img src="assets/equation-2.svg" alt="异步行为比与本轮优化比的定义"></a></div>
+
+<p><code>w</code> 用来过滤过度失配的 token 并截断重要性权重，<code>r</code> 则进入带裁剪的近端优化目标；这是三个策略分布的角色，不是同时训练三个独立模型。两者都在同一 token 与同一历史前缀上比较；压缩把一条逻辑轨迹切成多条链后，使用<strong>过滤前的有效输出 token 数</strong>分配链权重，避免切链次数改变轨迹权重，也避免仅有少量 token 幸存时把梯度过度放大。（第 10 页，附录 E.2，第 42–43 页）</p>
+<p>实现中，异步比率的信任区间为 <code>[0.2,5.0]</code>，保留 token 的重要性权重再上截断到 2.0；近端比率裁剪范围为 <code>[0.80,1.28]</code>，最大允许策略版本滞后 4 次更新。被屏蔽的轨迹片段实际贡献会变小，并不会重新放大到原来的总权重。（第 10、35 页）</p>
+<blockquote>
+<p><strong>直观例子：</strong> 同一 token 在旧策略、更新起点和当前策略下的概率若分别是 0.2、0.3、0.33，则异步行为比为 1.5，本轮优化比为 1.1；这两个比率解决不同问题，不能只保留一个“新策略/旧策略”的比率就认为等价。</p>
+</blockquote>
+<p><strong>两阶段课程。</strong> 第 1–65 步在 5 个模拟器的任务池内使用均匀任务采样，并按各模拟器有效组配额组成更新批次，建立基础能力；第 66–200 步加入 RoboTwin 2.0、RoboDojo 和更长时域任务，并按技能桶成功率的指数滑动均值重新分配采样。核心活跃区间为 10%–85%：优先练有成有败的技能，降低已掌握技能的权重，并冷却持续零奖励的技能。（第 11、17 页；完整权重见第 43 页）</p>
+<table>
+<thead>
+<tr>
+<th>技能桶当前状态</th>
+<th align="right">未归一化采样权重</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>成功率 EMA 在 10%–85%</td>
+<td align="right">1.00</td>
+</tr>
+<tr>
+<td>成功率低于 10%，连续全零组不足 3 次</td>
+<td align="right">0.45</td>
+</tr>
+<tr>
+<td>成功率低于 10%，连续全零组至少 3 次</td>
+<td align="right">0.10</td>
+</tr>
+<tr>
+<td>成功率高于 85%</td>
+<td align="right">0.15</td>
+</tr>
+</tbody></table>
+<p>例如，一个模拟器中暂有活跃、已掌握、持续全零三个桶，权重为 <code>1、0.15、0.10</code>，归一后约分得 <code>80%、12%、8%</code> 的新组请求；后两类仍被保留，并非永久删除。这里控制的是域内任务采样，不意味着 5 个模拟器平均各分到 20% 的最终训练批次。（第 35、43 页）</p>
+<h3 id="section-7">2.4 RUA-Infra：维护实际进入更新的多样性</h3>
+<p>输入是多个模拟器产生的异步 episode；输出是满足各模拟器上下限配额、剔除过旧策略数据后的有效训练批次。模拟器 episode 的中位耗时相差约 20 倍，因此“采样请求均匀”不代表“最终更新数据均匀”。（第 11–12 页）</p>
+<p>系统一方面把有状态模拟器与策略训练 GPU 分开放置，另一方面让 rollout 与参数更新阶段轮流使用 RL GPU。一个干净 episode 完成后立即释放其模拟器槽位，不必等同组最慢的 episode；快模拟器的就绪缓冲过满时暂停新增请求，更新批次先满足每域最低配额，再在最高配额内填满。（第 11–12 页）</p>
+<p><strong>可迁移的核心设计：</strong> 任务课程决定尝试什么，调度器决定哪些尝试真正进入梯度更新；二者都要维护，才能避免快环境和容易任务掩盖慢环境与难任务。</p>
+<p><strong>理论解释的范围。</strong> 论文 Proposition 1 的核心是一个充分条件：若跨环境二维开环捷径策略的最低失败风险，大于主动三维策略的残余物理失败率与塑形回报中的有效思考开销之和，则后者更优；后一项是物理得分与塑形回报之差，不是直接按工具调用次数计费。这解释了为何既要降低主动感知的误差与回报开销，又要保持过滤后 batch 的多样性；它没有证明任意新增模拟器都单调提高泛化，也没有证明优化过程一定找到该主动策略。（第 9–10、41–42 页）</p>
+<h3 id="section-8">2.5 训练与部署的配置分开看</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>论文配置与含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>训练规模</td>
+<td>7 个模拟器、5 类引擎／运行时、10 种形态、332 个任务、13,890 个场景实例</td>
+</tr>
+<tr>
+<td>接口与评估范围</td>
+<td>8 个模拟器、11 种形态、9 个模拟评测基准；额外模拟器为 RoboUniverse</td>
+</tr>
+<tr>
+<td>参数更新</td>
+<td>从预训练底座做在线 RL，视觉编码器和 SAM 3 冻结；学习率固定为 10⁻⁶</td>
+</tr>
+<tr>
+<td>有效更新批次</td>
+<td>每步 128 组，每组 8 条，合计 1,024 条过滤后轨迹；共 200 步，原始采样量更大</td>
+</tr>
+<tr>
+<td>训练交互限制</td>
+<td>默认最多 40 轮，RoboDojo 为 60 轮、RoboPaint 为 80 轮</td>
+</tr>
+<tr>
+<td>常规部署预算</td>
+<td>128k 上下文、最多 100 轮；同样调用工具，但不进行 DAGPO 参数更新</td>
+</tr>
+<tr>
+<td>训练计算预算</td>
+<td>约 11,000 H100 GPU 小时，包括 RL 与模拟器节点；这是训练系统预算，不是阅读和整理笔记的硬件要求</td>
+</tr>
+</tbody></table>
+<p>以上据第 3、15、34–36、38 页。所谓零样本真机部署，是没有用目标真机示范或任务专项仿真微调策略，仍需要平台的基座、TCP 和 RGB-D 标定，以及可用的控制后端。</p>
+<hr>
+<h2 id="section-9">3. 核心结果/发现</h2>
+<h3 id="section-10">3.1 主结果及统计口径</h3>
+<p><code>80.0%</code> 是 LIBERO、LIBERO-PRO、RoboLab-120、RoboTwin 2.0 四项成功率的等权平均，不是全部九项评测的总体成功率；RoboPaint 报告的是图像相似度，不能把它与所有操作任务混成一个成功率。（第 13 页，Table 2）</p>
+<table>
+<thead>
+<tr>
+<th>同一 RUA-Harness 下的方法</th>
+<th align="right">四基准平均</th>
+<th align="right">LIBERO</th>
+<th align="right">LIBERO-PRO</th>
+<th align="right">RoboLab-120</th>
+<th align="right">RoboTwin 2.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>未微调 Qwen3.8-27B</td>
+<td align="right">19.9%</td>
+<td align="right">13.0%</td>
+<td align="right">15.0%</td>
+<td align="right">25.4%</td>
+<td align="right">26.1%</td>
+</tr>
+<tr>
+<td>RUA-R1 Stage 1，65 步</td>
+<td align="right">70.8%</td>
+<td align="right">82.5%</td>
+<td align="right">78.5%</td>
+<td align="right">67.9%</td>
+<td align="right">54.2%</td>
+</tr>
+<tr>
+<td>RUA-R1 Stage 2，总计 200 步</td>
+<td align="right">80.0%</td>
+<td align="right">89.0%</td>
+<td align="right">88.3%</td>
+<td align="right">66.7%</td>
+<td align="right">75.9%</td>
+</tr>
+</tbody></table>
+<p>最终均值比同工具底座高 60.1 个百分点；Stage 2 并非所有单项都提升，例如 RoboLab-120 从 67.9% 降到 66.7%。</p>
+<div align="center">
+  <img src="images/RUA-R1-main-results.webp" width="100%" />
+<figcaption>原文 Table 2，第 13 页：九项评测的完整结果与脚注。Avg. 只平均四项；此前方法的部分结果来自不同训练阶段或评测协议，不能把所有均值当作完全同条件排名。</figcaption>
+</div>
+
+<p><strong>域内与零样本的区别。</strong> LIBERO 的 89.0% 是域内评测，其初始状态索引 40–44 包含于训练状态池 0–49，不能当作持出初始状态泛化证据。LIBERO-PRO 使用四种未见扰动，评测 156 个有效任务、780 个 episode；训练未见的 RoboUniverse 总成功率为 34.0%，其中单臂 48.0%、双臂 20.0%，说明新域尤其双臂任务仍明显困难。（第 35、38–39、45 页）</p>
+<p><strong>先前方法比较的条件。</strong> Lento 的 LIBERO-PRO 结果只覆盖 Position、Task 两类扰动，RUA-R1 在对应两类上为 86.2%，Lento 为 76.7%；RUA-R1 四类总均值 88.3% 与该 76.7% 并不是同一统计集合。表中云端 GPT-6 Astra 的四项均值为 85.7%，高于 RUA-R1 的 80.0%，因此这里也不能笼统说 RUA-R1 已超过所有闭源模型。（第 13、15 页）</p>
+<p><strong>复杂任务仍有明显短板。</strong> RoboDojo 的五能力维度宏平均成功率仅为 13.7%，其中 Precision 为 0%、Long-Horizon 为 2.5%；它不在上述 80.0% 的四项平均内。因此，“四项均值很高”不能外推为精密接触和长时域双臂操作已经解决。（第 44 页，Table 14）</p>
+<h3 id="section-11">3.2 异构经验与样本效率</h3>
+<p>在共享工具、初始化和目标域 LIBERO 场景的比较中，1-Sim、2-Sim、5-Sim 的匹配 G/S/O 子集 OOD 差距分别为 −6.4、−1.2、−0.7 个百分点。达到 85% 在线 LIBERO 成功率需要的有效目标域 episode 从 57.3k 降到 24.9k，约减少至原来的 1/2.3；这不是总 GPU 时间或所有模拟器总采样量的 2.3 倍节省。（第 15–17 页）</p>
+<div align="center">
+  <img src="images/RUA-R1-scaling-results.webp" width="100%" />
+<figcaption>原文 Table 4，第 16 页：受控缩放实验的训练步数、匹配子集与完整测试集结果。这里的 5-Sim 为单独训练 78 步的 checkpoint，与正式 Stage 1 的 65 步、70.8% 平均分不同。</figcaption>
+</div>
+
+<div align="center">
+  <img src="images/RUA-R1-ood-gap.webp" width="100%" />
+<figcaption>原文 Figure 6，第 16 页：左图比较匹配 G/S/O 子集的 OOD−ID 差，右图展示四项均值及两个跨域任务的变化；这些指标并非每一项都随着模拟器数量单调提升。</figcaption>
+</div>
+
+<div align="center">
+  <img src="images/RUA-R1-sample-efficiency.webp" width="100%" />
+<figcaption>原文 Figure 7，第 16 页：分别以全局更新步数、累计目标域 LIBERO 交互和后续训练进程为横轴。2.3 倍的口径来自目标域有效样本；右图的七模拟器方案还同时扩展了任务、课程和训练时长。</figcaption>
+</div>
+
+<p>1-Sim 与 2-Sim 都训练 65 步，增加第二个环境仅新增 2 种任务，同时把 LIBERO 的批次份额从 100% 降到 63.8%，却将匹配 OOD 差距从 −6.4 缩小到 −1.2 个百分点；这比单看最终大模型分数，更直接支持异构经验能够帮助目标域泛化。5-Sim 的匹配收敛比较使用 78 步，而行为统计的固定更新预算比较使用 65 步；前者控制收敛水平，后者控制更新预算，不能混称所有实验步数都相同。（第 15–17 页，Tables 3–5）</p>
+<p>固定 5-Sim、均匀采样继续到 130 步后，四项均值停在 71.4%，零方差组丢弃约 62.7%；最终 Stage 2 达到 80.0%，但同时改变域、长程任务、LIBERO-10 覆盖、课程和步数，应视为联合方案收益。最终 RoboTwin 75.9% 已包含对该模拟器的训练，较直接的未训练双臂域迁移证据是正式 Stage 1 的 54.2%；RoboUniverse 虽为未见模拟器基准，但其 Isaac Sim 底层运行时并不是训练中从未出现过的引擎。（第 5、13、17、39 页）</p>
+<h3 id="section-12">3.3 交互预算与推理开销</h3>
+<p>在 LIBERO-PRO 上，RUA-R1 每个 episode 平均生成约 10.1k token，而同工具未微调底座为 40.8k；同一 checkpoint 允许四动作分块时成功率为 88.3%，限制为单动作时为 78.3%。把测试时预算由 64k 上下文／40 轮扩大到 128k／100 轮，成功率由 74.0% 提高到 88.3%，说明最终主结果包含测试时预算扩展的收益。（第 17–19 页）</p>
+<div align="center">
+  <img src="images/RUA-R1-inference-ablation.webp" width="100%" />
+<figcaption>原文 Table 6，第 18 页：token、交互轮数、动作块上限和预算消融的完整口径；PEAR 一行沿用其原生 256k 工作流，其余方法使用 RUA-Harness。</figcaption>
+</div>
+
+<div align="center">
+  <img src="images/RUA-R1-efficiency-scaling.webp" width="100%" />
+<figcaption>原文 Figure 8，第 18 页：较短输出、动作分块和更长测试预算之间的关系。K=1／2／4 的成功率为 78.3／77.3／88.3%，没有证据支持任意增加动作块长度都单调更好。</figcaption>
+</div>
+
+<p><strong>为什么多给时间有用？</strong> 在匹配 G/S/O 的 590 个扰动 episode 中，发生移动 <code>partial</code> 后最终成功的条件比例为 94.4%，空抓后最终成功的条件比例为 81.4%。RUA-R1 平常推理约 323 token，异常后约 409，比平常多约 27%；这支持“常规步骤精简、异常后适当诊断”的行为解释，但条件恢复率不是对同一组强制注入故障后的随机对照实验。（第 22–23 页）</p>
+<div align="center">
+  <img src="images/RUA-R1-recovery-behavior.webp" width="100%" />
+<figcaption>原文 Figure 12，第 23 页：两类自然发生异常后的条件成功率，以及正常轮和异常后轮的平均推理长度。各策略遇到异常的样本子集可能不同，不能把曲线直接解释成对同一故障集合的纯纠错因果增益。</figcaption>
+</div>
+
+<h3 id="section-13">3.4 真机与一般能力</h3>
+<p>真机部署需要每个平台的基座变换、TCP 和 RGB-D 标定，论文没有使用真机示范做策略微调。平台覆盖单臂 Franka FR3、双臂 Franka、双臂 ARX X5 和单臂 YAM，但四平台的任务展示与下面的小规模定量实验需要分开解读。（第 19–22 页）</p>
+<table>
+<thead>
+<tr>
+<th>定量任务</th>
+<th align="right">同工具底座</th>
+<th align="right">云端 GPT-6 Astra</th>
+<th align="right">RUA-R1</th>
+<th>样本量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>打开上层抽屉</td>
+<td align="right">30%</td>
+<td align="right">90%</td>
+<td align="right">80%</td>
+<td>每模型 10 次</td>
+</tr>
+<tr>
+<td>将一个杯子套入另一个杯子</td>
+<td align="right">20%</td>
+<td align="right">100%</td>
+<td align="right">100%</td>
+<td>每模型 10 次</td>
+</tr>
+<tr>
+<td>所有黄色物体放到绿盘：平均端到端用时</td>
+<td align="right">96.0 秒</td>
+<td align="right">207.3 秒</td>
+<td align="right">67.5 秒</td>
+<td>每模型 3 次，全部 9 次都成功</td>
+</tr>
+</tbody></table>
+<div align="center">
+  <img src="images/RUA-R1-physical-evaluation.webp" width="100%" />
+<figcaption>原文 Figure 11，第 21 页：上方为真实机器人任务片段，下方为两项成功率和另一项端到端计时；每项成功率 10 次，每模型计时 3 次。</figcaption>
+</div>
+
+<p>论文“约 3.1 倍”来自 <code>207.3 / 67.5 ≈ 3.07</code>，是该计时任务里相对云端模型的整条机器人执行时间比，含交互、工具与物理执行；不能改写成纯推理快 3.1 倍，也不能外推到四平台全部任务。成功率样本较少，80% 与 90% 或两边均 100%，均不足以据此证明统计等效或稳健超越。（第 21–22 页）</p>
+<p>七项一般多模态与推理评测的宏平均，底座为 81.82%，RUA-R1 为 81.96%；更稳妥的结论是未观察到宏平均退化，不应把 +0.14 个百分点解释成已证明普遍推理能力提升。（第 19 页）</p>
+<h3 id="section-14">3.5 我的判断：最值得保留的结论</h3>
+<p>本文最有说服力的路线是：先用可校验几何工具降低探索门槛，再用异构经验、任务课程与有效批次约束，让同一个高层策略反复经历“测量—执行—检查—修正”。可迁移的是这种系统分工与训练分布管理；对具体收益的判断应优先看同工具、同目标域或同 checkpoint 的比较，而不是把全部结果压成“多几个模拟器就能解决泛化”。</p>
+<p>如果继续读原文，建议依次回看第 4 页的方法总图、第 16 页的受控缩放、第 18 页的预算消融，以及第 35–36 页的训练配置；要复现训练，首先需要具备这些交互与调度基础设施，仅下载一个模型权重并不等价于复现整套系统。</p>
+<hr>
+<h2 id="section-15">4. 局限性</h2>
+<p>作者明确指出尚未覆盖人形、多指手和力／触觉交互，27B 高层策略仍比轻量 VLA 有明显推理延迟，并依赖预定义的仿真任务完成判据。（第 27 页）我的解读是，RGB-D 与控制工具的依赖、未见域及长程任务的剩余失败、较小的真机定量样本，以及 Stage 2 多项配置同时变化，共同限制了对任意机器人、任意新域和单一创新点因果收益的外推。（第 5–8、15–22、27 页）</p>
+<hr>
+<p>本文使用 AI 辅助阅读与编辑，实验结果来自原论文，未复现机器人训练。</p>
+</div></article></div></div></div><div class="wrapper-footer-mobile"><footer class="footer"><div class="site-footer"><div class="site-footer-brand"><a class="site-footer-name" href="../../index.html">青雀行</a><p>AI 与机器人研究笔记。记录方法、证据与待验证的问题。</p></div><nav class="site-footer-col" aria-label="网站导航"><p class="site-footer-heading">浏览</p><a href="../../research/index.html">研究</a><a href="../../blog/index.html">随笔</a><a href="../../about/index.html">关于</a></nav><nav class="site-footer-col" aria-label="联系"><p class="site-footer-heading">联系</p><a href="https://github.com/lqecho" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><div class="site-footer-meta"><span>© 2026 lqecho</span><span>Design adapted from <a href="https://tingdeliu.github.io/" target="_blank" rel="noopener noreferrer">Tingde Liu</a></span><a href="../../assets/notes/LICENSE-TingdeLiu.txt">MIT License</a></div></div></footer></div><dialog class="article-lightbox" id="article-lightbox" aria-label="原图预览"><button class="article-lightbox-close" type="button" aria-label="关闭预览">×</button><figure><img src="" alt=""><figcaption></figcaption></figure></dialog><script src="../../assets/notes/article-ui.js" defer></script></body></html>
