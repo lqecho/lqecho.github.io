@@ -1,0 +1,541 @@
+{
+  "schema_version": "embodied-feed-taxonomy-1.0",
+  "display_name": "具身札记 · 研究资料分类",
+  "skill_name": "embodied-feed",
+  "organization_note": "小脑与大脑是本项目用于阅读和检索的功能分层，不是生物学对应关系或统一学术分类。主方向按论文贡献和输出层级确定，方法、形态及世界模型用途允许交叉。",
+  "fields": {
+    "main_track": {
+      "type": "string",
+      "enum": [
+        "小脑控制",
+        "大脑决策",
+        "交叉方法",
+        "待分类",
+        "范围外"
+      ],
+      "required": true,
+      "meaning": "只选一个主方向；不足以判定时保留待分类，不凭机器人形态或RL关键词强制分池。"
+    },
+    "subtopics": {
+      "type": "array",
+      "items": "controlled topic id or its display label",
+      "required": true
+    },
+    "methods": {
+      "type": "array",
+      "items": "method labels",
+      "required": true
+    },
+    "morphologies": {
+      "type": "array",
+      "items": "morphology labels",
+      "required": true
+    },
+    "world_model_roles": {
+      "type": "array",
+      "enum_items": [
+        "控制",
+        "规划",
+        "表征预测",
+        "仿真生成"
+      ],
+      "required": true,
+      "meaning": "有正面证据才打标；没有使用世界模型时为空数组。提到world model但用途不清时可为空并置review_required=true。"
+    },
+    "review_required": {
+      "type": "boolean",
+      "required": true
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "field": "title|abstract|fulltext|manual",
+        "reason": "optional brief factual note; automatic output uses field and matched signal",
+        "signal": "匹配的术语或功能证据"
+      },
+      "required": true
+    }
+  },
+  "groups": [
+    {
+      "id": "control",
+      "main_track": "小脑控制",
+      "display_name": "小脑 · 运动与操作",
+      "description": "从观测、状态和目标到动作、轨迹、接触与闭环控制。",
+      "subtopics": [
+        {
+          "id": "humanoid_whole_body",
+          "label": "人形与全身控制",
+          "description": "人形步态、平衡、运动跟踪与全身运动技能。",
+          "signals": [
+            "humanoid control",
+            "whole-body control",
+            "locomotion",
+            "motion tracking",
+            "人形控制",
+            "全身控制",
+            "步态",
+            "平衡"
+          ]
+        },
+        {
+          "id": "mobile_manipulation",
+          "label": "轮臂与移动操作",
+          "description": "移动底座与单臂/双臂协同，移动抓取和loco-manipulation。",
+          "signals": [
+            "mobile manipulation",
+            "wheeled manipulation",
+            "loco-manipulation",
+            "mobile base and arm",
+            "轮臂",
+            "移动操作",
+            "移动抓取"
+          ]
+        },
+        {
+          "id": "rl_motor_skills",
+          "label": "RL 运动控制",
+          "description": "以运动与执行技能为贡献的在线/离线RL、残差策略、鲁棒控制及Sim2Real。RL也可以标在大脑论文上，本子类只收直接控制。",
+          "signals": [
+            "reinforcement learning for control",
+            "motor skill",
+            "residual policy",
+            "sim-to-real locomotion",
+            "运动技能",
+            "残差策略",
+            "强化学习控制"
+          ]
+        },
+        {
+          "id": "vla_action_policy",
+          "label": "VLA 动作策略",
+          "description": "视觉和语言条件下直接预测机器人动作或动作块的策略。",
+          "signals": [
+            "vision-language-action",
+            "action tokens",
+            "action chunk",
+            "robot action policy",
+            "VLA",
+            "视觉语言动作",
+            "动作块"
+          ]
+        },
+        {
+          "id": "dexterous_contact",
+          "label": "灵巧操作与接触控制",
+          "description": "灵巧手、抓取、装配、触觉、力/阻抗控制。",
+          "signals": [
+            "dexterous manipulation",
+            "tactile control",
+            "force control",
+            "contact-rich",
+            "灵巧操作",
+            "触觉",
+            "力控"
+          ]
+        },
+        {
+          "id": "world_model_control",
+          "label": "世界模型控制",
+          "description": "用动作条件动力学、想象rollout、模型式RL或MPC产生执行动作。planning若优化的是短时动作序列，也归此处。",
+          "signals": [
+            "model-based reinforcement learning",
+            "model predictive control",
+            "action-conditioned world model",
+            "latent dynamics for control",
+            "世界模型控制",
+            "模型预测控制",
+            "想象轨迹"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "main_track": "大脑决策",
+      "display_name": "大脑 · 任务与智能体",
+      "description": "决定目标、子任务、工具和记忆如何组织，并在执行反馈中改计划。",
+      "subtopics": [
+        {
+          "id": "embodied_agent",
+          "label": "具身 Agent",
+          "description": "机器人或物理环境中的任务理解、持续执行、记忆与协作。",
+          "signals": [
+            "embodied agent",
+            "robot agent",
+            "embodied memory",
+            "具身智能体",
+            "具身记忆"
+          ]
+        },
+        {
+          "id": "rua_tool_use",
+          "label": "RUA 与工具使用",
+          "description": "Robot-Use Agent、几何/感知工具调用、动作执行接口、harness与运行时。若主策略决策的是工具与动作请求，即使训练采用RL也优先收在此类。",
+          "signals": [
+            "robot-use agent",
+            "robot use agent",
+            "RUA",
+            "robot tool calling",
+            "robot harness",
+            "robotic operating system",
+            "机器人使用智能体",
+            "机器人工具调用"
+          ]
+        },
+        {
+          "id": "task_planning_memory",
+          "label": "任务规划与记忆",
+          "description": "长程任务分解、子目标、语义/场景记忆、规划—执行—检查循环。",
+          "signals": [
+            "long-horizon task planning",
+            "task decomposition",
+            "subgoal planning",
+            "spatial memory",
+            "任务分解",
+            "子目标",
+            "场景记忆",
+            "长期规划"
+          ]
+        },
+        {
+          "id": "vlm_embodied_reasoning",
+          "label": "VLM 具身推理",
+          "description": "视觉语言模型用于物理任务理解、空间推理、执行检查与高层决策；VLM作为底座不等于完成了这些能力。"
+        },
+        {
+          "id": "navigation_vln",
+          "label": "VLN 与具身导航",
+          "description": "语言/物体/目标导航、探索、语义地图与高层路线决策。低层速度/步态跟踪仍可归小脑，并加导航任务标签。",
+          "signals": [
+            "vision-language navigation",
+            "VLN",
+            "ObjectNav",
+            "PointNav",
+            "embodied navigation",
+            "semantic navigation",
+            "视觉语言导航",
+            "具身导航",
+            "语义导航"
+          ]
+        },
+        {
+          "id": "world_model_task_planning",
+          "label": "世界模型规划",
+          "description": "利用预测的场景或抽象状态比较任务级方案、子目标与长期后果。不能仅凭planning或world model词汇命中。",
+          "signals": [
+            "world model for task planning",
+            "counterfactual task planning",
+            "subgoal imagination",
+            "semantic state rollout",
+            "世界模型任务规划",
+            "子目标想象",
+            "反事实任务规划"
+          ]
+        },
+        {
+          "id": "general_agent_architecture",
+          "label": "通用 Agent 架构",
+          "description": "与具身部署可迁移的harness、运行时、规划和记忆。没有物理/机器人证据的普通聊天、RAG、网页或代码Agent不自动进入具身主池，可按关注开关进入待审。",
+          "signals": [
+            "agent harness",
+            "agent runtime",
+            "agent operating system",
+            "agent architecture",
+            "AgentOS",
+            "智能体架构",
+            "智能体运行时"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared",
+      "main_track": "交叉方法",
+      "display_name": "跨层基础 · 模型与数据",
+      "description": "同时服务决策与控制，或尚未体现具体决策/控制接口的共性基础。",
+      "subtopics": [
+        {
+          "id": "world_model_representation",
+          "label": "世界模型表征与预测",
+          "description": "物理场景的动作无关/动作条件表征、视频或潜在状态预测；用途还不应被强行判成规划或控制。",
+          "signals": [
+            "predictive representation",
+            "latent world model",
+            "physical video prediction",
+            "action-free world model",
+            "世界模型表征",
+            "潜在状态预测"
+          ]
+        },
+        {
+          "id": "simulation_generation",
+          "label": "仿真与数据生成",
+          "description": "物理交互仿真、可控场景/轨迹生成，以及为控制或智能体提供训练与评测环境。",
+          "signals": [
+            "interactive world generation",
+            "world simulation",
+            "robot data generation",
+            "仿真生成",
+            "交互世界生成",
+            "机器人数据生成"
+          ]
+        },
+        {
+          "id": "cross_embodiment_foundation",
+          "label": "跨形态与基础模型",
+          "description": "跨机器人形态、模型/接口统一与多任务基础；若论文有明确动作策略或高层Agent贡献，优先对应主方向。",
+          "signals": [
+            "cross-embodiment",
+            "robot foundation model",
+            "multi-embodiment",
+            "跨形态",
+            "机器人基础模型"
+          ]
+        },
+        {
+          "id": "data_evaluation",
+          "label": "数据与评测",
+          "description": "数据集、基准、评测协议、泛化与可靠性分析；可同时标注对应控制/决策主题。",
+          "signals": [
+            "robot dataset",
+            "embodied benchmark",
+            "evaluation protocol",
+            "机器人数据集",
+            "具身基准",
+            "评测协议"
+          ]
+        },
+        {
+          "id": "general_embodied_methods",
+          "label": "具身表征与基础方法",
+          "description": "暂不明确落在动作控制或任务决策层的具身基础方法，保留待复核标记后进一步细分。"
+        }
+      ]
+    }
+  ],
+  "method_labels": [
+    "RL",
+    "模仿学习",
+    "行为克隆",
+    "模型式 RL",
+    "离线 RL",
+    "MPC",
+    "VLA",
+    "VLM",
+    "工具调用",
+    "World Model",
+    "扩散策略",
+    "流匹配",
+    "层次学习",
+    "Sim2Real"
+  ],
+  "morphology_labels": [
+    "人形",
+    "轮臂",
+    "机械臂",
+    "固定机械臂",
+    "双臂",
+    "灵巧手",
+    "四足",
+    "其他足式",
+    "轮式底座",
+    "飞行机器人",
+    "多形态",
+    "未明确"
+  ],
+  "world_model_role_definitions": {
+    "控制": "预测动作后果以训练或求解执行策略、动作序列、轨迹或MPC。",
+    "规划": "预测任务/语义/场景状态以选择子目标、工具或长程任务方案。",
+    "表征预测": "主要学习物理场景或视频/潜在状态的表征与未来预测，未证实上述用途。",
+    "仿真生成": "生成可交互环境、训练/评测场景或合成动作轨迹。"
+  },
+  "decision_priority": [
+    "先判断是否有机器人、具身、物理交互或强相关基础方法语境；保留非具身navigation/agent噪声防护。",
+    "以标题、摘要中的主要贡献为依据；全文或人工复核可以覆盖自动分类。题目没有信息时才用摘要，摘要的应用枚举不覆盖标题的明确主题。",
+    "明确RUA/机器人工具决策或任务分解，优先大脑决策；不能被RL、抓取、机械臂等方法/应用词覆盖。",
+    "明确动作、关节、轨迹、接触、步态、动作块策略或MPC，归小脑控制；planning一词本身不决定层级。",
+    "只出现world model、预测表征、仿真生成或同时覆盖上下层且没有主贡献证据，归交叉方法；用途不清则review_required=true。",
+    "人形、轮臂、机械臂等独立写入morphologies，不用于覆盖主方向；RL、VLA、世界模型独立写入methods，允许多选。",
+    "证据弱、上下层冲突或术语缩写含糊时进入待分类；保留证据和待审原因。",
+    "无具身相关证据的金融/医疗/RAG/网页导航等进入范围外；通用Agent架构关注开关开启时可留待分类，不自动成为已验证具身工作。"
+  ],
+  "review_triggers": [
+    "只有agent、RL、navigation、humanoid或world model单个弱词。",
+    "只在摘要背景或相关工作中提到某方向，而贡献不在该方向。",
+    "世界模型没有清楚的动作条件、目标或规划接口证据。",
+    "VLA既做高层计划又直接生成动作，摘要不足以定位核心贡献。",
+    "只说mobile robot，没有移动底座与机械臂协同证据，却想标轮臂。",
+    "只有人类动作数据，没有向人形机器人部署或控制的证据。"
+  ],
+  "example_assignments": [
+    {
+      "title": "RUA-R1",
+      "main_track": "大脑决策",
+      "subtopics": [
+        "RUA 与工具使用",
+        "具身 Agent"
+      ],
+      "methods": [
+        "RL",
+        "VLM",
+        "工具调用"
+      ],
+      "morphologies": [
+        "机械臂",
+        "双臂",
+        "多形态"
+      ],
+      "world_model_roles": [],
+      "review_required": false,
+      "evidence": [
+        {
+          "field": "fulltext",
+          "reason": "已精读笔记表明高层VLM决定几何查询和动作请求；低层控制由工具执行。",
+          "signal": "RUA-Harness / 工具选择与执行反馈"
+        }
+      ],
+      "source": "https://arxiv.org/abs/2612.41437v1",
+      "note": "不能仅因DAGPO强化学习或机械臂评测而判作小脑，也没有证据将其标为世界模型。"
+    },
+    {
+      "title": "OpenVLA",
+      "main_track": "小脑控制",
+      "subtopics": [
+        "VLA 动作策略"
+      ],
+      "methods": [
+        "VLA",
+        "模仿学习"
+      ],
+      "morphologies": [
+        "机械臂",
+        "多形态"
+      ],
+      "world_model_roles": [],
+      "review_required": false,
+      "evidence": [
+        {
+          "field": "abstract",
+          "reason": "项目说明模型将视觉和语言映射为可在机器人执行的动作。",
+          "signal": "vision-language-action / continuous actions"
+        }
+      ],
+      "source": "https://openvla.github.io/"
+    },
+    {
+      "title": "Mobile ALOHA",
+      "main_track": "小脑控制",
+      "subtopics": [
+        "轮臂与移动操作"
+      ],
+      "methods": [
+        "模仿学习",
+        "行为克隆"
+      ],
+      "morphologies": [
+        "轮臂",
+        "双臂"
+      ],
+      "world_model_roles": [],
+      "review_required": false,
+      "evidence": [
+        {
+          "field": "abstract",
+          "reason": "移动底座与双臂协同，以人类示范进行行为克隆。",
+          "signal": "mobile base / bimanual / behavior cloning"
+        }
+      ],
+      "source": "https://mobile-aloha.github.io/",
+      "note": "轮臂不是学习算法，不能因此自动补上强化学习标签。"
+    },
+    {
+      "title": "DayDreamer",
+      "main_track": "小脑控制",
+      "subtopics": [
+        "世界模型控制",
+        "RL 运动控制"
+      ],
+      "methods": [
+        "World Model",
+        "模型式 RL",
+        "RL"
+      ],
+      "morphologies": [
+        "四足",
+        "机械臂",
+        "轮式底座",
+        "多形态"
+      ],
+      "world_model_roles": [
+        "控制"
+      ],
+      "review_required": false,
+      "evidence": [
+        {
+          "field": "abstract",
+          "reason": "以世界模型想象动作后果来学习机器人执行策略，覆盖足式、操作与轮式任务。",
+          "signal": "world model / actor-critic / physical robot learning"
+        }
+      ],
+      "source": "https://arxiv.org/abs/2206.14176"
+    },
+    {
+      "title": "V-JEPA 2-AC 的机器人规划部分",
+      "main_track": "小脑控制",
+      "subtopics": [
+        "世界模型控制"
+      ],
+      "methods": [
+        "World Model",
+        "MPC"
+      ],
+      "morphologies": [
+        "机械臂"
+      ],
+      "world_model_roles": [
+        "控制"
+      ],
+      "review_required": false,
+      "evidence": [
+        {
+          "field": "fulltext",
+          "reason": "官方HTML引言和Figure 1说明动作条件模型通过MPC环路完成机械臂操作；不是语言任务分解。",
+          "signal": "action-conditioned world model / image-goal robot planning"
+        }
+      ],
+      "source": "https://arxiv.org/html/2506.09985v1",
+      "note": "若整理V-JEPA 2整篇（包括无动作视频预训练），可归交叉方法，并同时标表征预测和控制；不要把AC子系统分类直接套给整篇。"
+    }
+  ],
+  "sources": [
+    {
+      "title": "OpenVLA project",
+      "url": "https://openvla.github.io/",
+      "used_for": "VLA按执行输出定位；不等于特定形态或RL。"
+    },
+    {
+      "title": "Mobile ALOHA project",
+      "url": "https://mobile-aloha.github.io/",
+      "used_for": "轮臂/移动操作与学习方法分离。"
+    },
+    {
+      "title": "DayDreamer: World Models for Physical Robot Learning",
+      "url": "https://arxiv.org/abs/2206.14176",
+      "used_for": "想象中的动作后果用于执行学习，世界模型可属于小脑控制。"
+    },
+    {
+      "title": "V-JEPA 2",
+      "url": "https://arxiv.org/html/2506.09985v1",
+      "used_for": "表征预测与动作条件机器人规划需按子系统/用途分别标注。"
+    }
+  ],
+  "method_display_names": {
+    "RL": "强化学习",
+    "World Model": "世界模型",
+    "VLM": "视觉语言模型"
+  },
+  "pending_subtopic_labels": [
+    "世界模型·用途待明"
+  ]
+}

@@ -1,4 +1,4 @@
-# 青雀行
+# 具身札记
 
 AI 与机器人研究笔记，静态站点发布于 https://lqecho.github.io/ 。
 

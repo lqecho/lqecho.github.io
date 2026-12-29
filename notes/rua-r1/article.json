@@ -4,7 +4,8 @@
   "description": "从交互接口、有效训练批次到真机评测，保留原图、公式与证据边界的完整阅读笔记。",
   "paperDate": "2026-12-24",
   "tags": [
-    "机器人学习",
+    "大脑决策",
+    "RUA",
     "强化学习",
     "工具调用"
   ],
@@ -22,6 +23,32 @@
   ],
   "inlineMath": {
     "10^{-6}": "10⁻⁶"
+  },
+  "taxonomy": {
+    "main_track": "大脑决策",
+    "subtopics": [
+      "RUA 与工具使用",
+      "具身 Agent"
+    ],
+    "methods": [
+      "RL",
+      "VLM",
+      "工具调用"
+    ],
+    "morphologies": [
+      "机械臂",
+      "双臂",
+      "多形态"
+    ],
+    "world_model_roles": [],
+    "review_required": false,
+    "evidence": [
+      {
+        "field": "fulltext",
+        "reason": "已精读笔记表明高层VLM决定几何查询和动作请求；低层控制由工具执行。",
+        "signal": "RUA-Harness / 工具选择与执行反馈"
+      }
+    ]
   },
   "paperUrl": "https://arxiv.org/abs/2612.41437v1",
   "pdf": "https://arxiv.org/pdf/2612.41437v1"
