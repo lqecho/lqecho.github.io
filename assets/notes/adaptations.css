@@ -4,3 +4,5 @@
 .article-page .article-hero h1{text-wrap:balance}@media(max-width:640px){.article-page .wrapper-footer-mobile .site-footer{grid-template-columns:repeat(2,minmax(0,1fr));padding:32px 20px;gap:24px}.article-page .site-footer-brand{grid-column:1/-1}}
 
 .taxonomy-count{flex-shrink:0;color:var(--muted);font-size:13px}.taxonomy-empty{color:var(--muted);font-size:14px;line-height:1.8}.library-sections{margin-bottom:48px}.library-sections h2{font-size:23px;margin:0 0 12px!important;line-height:1.5}.library-sections h2 span{color:var(--muted);font-size:13px;font-weight:400;margin-left:8px}.article-page .home-domain .paper-list li a{white-space:normal;line-height:1.8}.local-review-workspace{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule)}.local-review-workspace code{overflow-wrap:anywhere;white-space:normal}.review-table-scroll{overflow-x:auto}
+
+.article-page .article-masthead .site-mark{display:block;width:44px;height:44px}.site-mark-bookmark{fill:var(--accent)}.article-page .article-masthead .article-brand:hover .site-mark{color:var(--accent)}
