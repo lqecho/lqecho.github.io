@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN" class="article-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="机器人怎样知道自己抓空了？从技能调用、主动观察到失败恢复，追踪一次长程任务的决策过程。 代表论文包括 Hi Robot、e2RUA、ORA、WorldRUA。"><meta name="color-scheme" content="light dark"><meta name="site-release" content="humanoid-motion-reviews-20261230"><title>任务规划与长程自主执行 – 具身札记</title><link rel="stylesheet" href="../../assets/notes/style.css"><link rel="stylesheet" href="../../assets/notes/adaptations.css"><script src="../../assets/notes/theme.js"></script><script src="../../assets/notes/site-nav.js" defer></script><style>
+  .article-page .entry .review-series {display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;border-top:1px solid var(--rule);padding:22px 0;margin:42px 0 0;font-size:15px}
+  .article-page .entry .review-equation {text-align:center;font-family:Georgia,serif;font-style:italic;font-size:1.25em}
+  .article-page .entry .review-equation sub {font-style:normal;font-size:.7em}
+  .article-page .entry .article-table-fit td,.article-page .entry .article-table-fit th {text-align:left;vertical-align:top}
+  @media(max-width:680px){
+    .article-page .entry .article-table-fit table,.article-page .entry .article-table-fit tbody,.article-page .entry .article-table-fit tr {display:block}
+    .article-page .entry .article-table-fit thead {position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+    .article-page .entry .article-table-fit tr {padding:12px 0;border-top:1px solid var(--rule)}
+    .article-page .entry .article-table-fit tr:first-child {border-top:0}
+    .article-page .entry .article-table-fit td {display:grid;grid-template-columns:minmax(5em,28%) minmax(0,1fr);gap:12px;border:0;padding:5px 12px}
+    .article-page .entry .article-table-fit td::before {content:attr(data-label);color:var(--muted);font-size:.92em}
+    .article-page .entry .article-table-fit td>span {min-width:0}
+  }
+</style></head><body class="no-sidebar article-page has-article-toc"><a class="article-skip-link" href="#main">跳至正文</a><header class="article-masthead"><a class="article-brand" href="../../index.html" aria-label="具身札记首页" title="具身札记"><svg class="site-mark" data-icon="literature-stack" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33H7V7h23v3M14 38h-2V12h23v3"/><path d="M18 17h23v25H18zM23 24h13M23 29h13M23 34h8"/></g><path class="site-mark-bookmark" d="M18 17h5v7l-2.5-2-2.5 2Z"/></svg></a><nav aria-label="网站导航"><a href="../../index.html" data-shortcut="h" aria-keyshortcuts="H"><span class="nav-key" aria-hidden="true">[H]</span>首页</a><a href="../../research/index.html" data-shortcut="r" aria-keyshortcuts="R"><span class="nav-key" aria-hidden="true">[R]</span>论文</a><a href="../index.html" data-shortcut="s" aria-keyshortcuts="S" aria-current="page"><span class="nav-key" aria-hidden="true">[S]</span>综述</a><a href="../../about/index.html" data-shortcut="a" aria-keyshortcuts="A"><span class="nav-key" aria-hidden="true">[A]</span>关于</a></nav><div class="article-header-actions"><button class="theme-toggle" type="button" data-theme-toggle data-lang="zh-CN" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 14a8.7 8.7 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg><span data-theme-label>主题</span></button></div></header><div class="article-hero-shell"><header class="article-hero"><div class="article-hero-category"><span aria-hidden="true">[ S ]</span>专题综述 / 大脑决策</div><h1>任务规划与长程自主执行</h1><p class="article-deck">机器人怎样知道自己抓空了？从技能调用、主动观察到失败恢复，追踪一次长程任务的决策过程。</p><dl class="article-facts"><div><dt>作者</dt><dd>lqecho</dd></div><div><dt>更新日期</dt><dd><time datetime="2026-12-30">2026-12-30</time></dd></div><div><dt>预计阅读</dt><dd data-reading-time>—</dd></div></dl><div class="article-hero-bottom"><ul class="article-topics" aria-label="主题"><li><a href="../../research/index.html#decision">RUA</a></li><li><a href="../../research/index.html#decision">任务规划</a></li><li><a href="../../research/index.html#decision">执行反馈</a></li></ul></div></header></div><div class="article-progress" aria-hidden="true"><span class="article-progress-bar"></span></div><button class="article-toc-trigger" type="button" aria-label="打开目录" aria-controls="article-toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4V6Zm4 0h12v2H8V6ZM4 11h2v2H4v-2Zm4 0h12v2H8v-2ZM4 16h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg><span>目录</span></button><button class="article-toc-overlay" type="button" aria-label="关闭目录" tabindex="-1"></button><div class="article-reading-shell"><aside class="article-toc" id="article-toc" aria-label="文章导航" aria-hidden="true"><div class="article-toc-nav"><nav aria-label="网站导航"><a href="../../index.html">首页</a><a href="../../research/index.html">论文</a><a href="../../reviews/index.html">综述</a></nav><button class="article-toc-close" type="button" aria-label="关闭目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 5.3 12 12-1.4 1.4-12-12 1.4-1.4Zm10.6 0 1.4 1.4-12 12-1.4-1.4 12-12Z"/></svg></button></div><div class="article-toc-heading"><span>目录</span><span class="article-toc-depth">本文导航</span></div><nav class="article-toc-scroll" aria-label="本文目录"><ul class="article-toc-list" id="article-toc-list"><li class="toc-level-2"><a class="article-toc-link" href="#section-1">四条路线在同一项任务中如何配合</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-2">任务分解与技能调用</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-3">Hi Robot 和 HoloAgent-0 怎样把计划交给执行端</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-4">RUA 怎样使用机器人</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-5">空间理解与主动观察</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-6">WorldRUA 何时值得再看一次</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-7">执行核验与重规划</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-8">e2RUA 让模型在同一环境里回答和动手</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-9">Body-of-Thought 把全身技能退出与任务完成分开</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-10">记忆与技能积累</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-11">把 RUA-R1、ORA 和 WorldRUA 放在一起读</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-12">推荐阅读顺序</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-13">适合做成专题综述的问题</a></li></ul></nav><div class="article-reading-status"><div class="article-reading-meter" aria-hidden="true"><span></span></div><span class="article-reading-percent">0%</span><span>已阅读</span></div></aside><div id="main" role="main" class="wrapper-content withtoc"><div class="container"><article class="posts paper-figures prose-reading"><div class="entry"><p class="source-links"><a href="../index.html">五条主线</a><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/技术与研究/研究方向_任务规划与长程自主执行.md" target="_blank" rel="noopener noreferrer">仓库方向页</a><a href="article.md">Markdown</a></p><p>让机器人把桌上的箱子搬到货架，途中有人说“换到左边那层”。机器人需要判断新指令影响了哪些步骤，找到货架的位置，确定箱子还在手里，安全地改变移动路线。放下箱子后，身体控制器已经结束动作，机器人还要确认箱子是否真的落在指定位置。</p>
+<p>这条主线研究的是<strong>动作之间怎样衔接，机器人怎样根据物理结果改变下一步</strong>。读论文时，沿着同一条任务追踪四处信息就够了。上层给了什么命令，执行端拿到了什么观测，哪条证据允许它继续，以及失败后什么信息能保留到下次。</p>
+<p>仓库把这一方向分成任务分解、空间理解、执行核验、记忆积累四条路线。下文用仓库中的代表作展开，并补入RUA-R1、ORA 和 WorldRUA 作横向比较。数据来自各论文的原文或摘要，例子中涉及新任务的推演是阅读分析。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91_%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92%E4%B8%8E%E9%95%BF%E7%A8%8B%E8%87%AA%E4%B8%BB%E6%89%A7%E8%A1%8C.md">仓库方向页</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E4%B8%93%E9%A2%98_RUA%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%87%AA%E4%B8%BB%E6%89%A7%E8%A1%8C.md">RUA 专题</a></p>
+<h2 id="section-1">四条路线在同一项任务中如何配合</h2>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>机器人要回答的问题</th>
+<th>需要留下的中间信息</th>
+<th>代表论文</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="路线"><span>任务分解与技能调用</span></td>
+<td data-label="机器人要回答的问题"><span>下一步要做什么，哪些动作可以同时进行？</span></td>
+<td data-label="需要留下的中间信息"><span>子目标、技能参数、执行条件</span></td>
+<td data-label="代表论文"><span><a href="https://arxiv.org/abs/2502.19417">Hi Robot</a> · <a href="https://arxiv.org/abs/2606.23565">HoloAgent-0</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>空间理解与主动观察</span></td>
+<td data-label="机器人要回答的问题"><span>目标在哪里，当前观测够用吗？</span></td>
+<td data-label="需要留下的中间信息"><span>地标、历史图像、三维位置及不确定性</span></td>
+<td data-label="代表论文"><span><a href="https://arxiv.org/abs/2609.27526">NavProbe</a> · <a href="https://arxiv.org/abs/2612.05553">3DWorld-Nav</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>执行核验与重规划</span></td>
+<td data-label="机器人要回答的问题"><span>当前动作成功了吗，哪个步骤需要重做？</span></td>
+<td data-label="需要留下的中间信息"><span>控制状态、物体变化、任务进度、失败原因</span></td>
+<td data-label="代表论文"><span><a href="https://arxiv.org/html/2612.10501v1">e2RUA</a> · <a href="https://arxiv.org/html/2612.37604v1">Body-of-Thought</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>记忆与技能积累</span></td>
+<td data-label="机器人要回答的问题"><span>下一轮如何利用刚才的经验？</span></td>
+<td data-label="需要留下的中间信息"><span>事件记录、操作指导或可执行技能</span></td>
+<td data-label="代表论文"><span><a href="https://arxiv.org/html/2603.03596v1">MEM</a> · <a href="https://arxiv.org/abs/2611.27689v2">Embodied-Harness</a> · <a href="https://arxiv.org/abs/2612.32725">WBC-Agent</a></span></td>
+</tr>
+</tbody></table>
+<p>四条路线构成一个反馈循环。例如换到左边货架，机器人可能只需要更换放置目标。若新目标被遮挡，它需要先移动相机。若已经抓住箱子，计划还要保留“继续支撑箱子”这一约束。把整项任务重新交给模型从头规划，容易漏掉这些已经发生的变化。</p>
+<h2 id="section-2">任务分解与技能调用</h2>
+<h3 id="section-3">Hi Robot 和 HoloAgent-0 怎样把计划交给执行端</h3>
+<p>Hi Robot 的上层视觉语言模型根据场景、用户指令和途中反馈生成下一条具体的语言子任务。低层 π0 接到子任务后预测动作块。比如整理桌面时，用户临时指出一件物品要保留，上层应修改下一步指令，低层仍可使用已经学会的抓取动作。论文在单臂、双臂和移动双臂平台上测试了这类交互。阅读图 6 的指令对照时，留意上层选错目标和低层执行失败分别会留下什么迹象。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P402.md">P402</a> · <a href="https://arxiv.org/html/2502.19417v1">Hi Robot 原文</a></p>
+<p>HoloAgent-0 把任务组织成技能图。运行系统需要知道哪些技能可用、先后依赖是什么、谁在使用机器人资源，以及何时需要询问用户或重排计划。三维空间记忆提供场景依据，技能负责导航、搜索和操作。用搬箱子举例，移动和放置之间可以有明确的依赖，握持状态则要在移动期间持续检查。读图 1 时，重点看状态如何返回调度层。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P082.md">P082</a> · <a href="https://arxiv.org/abs/2606.23565">HoloAgent-0 原文</a></p>
+<p><strong>两篇的分工差异体现在接口上。</strong> 语言子任务给下层策略留下较大的解释空间，技能图可以显式管理多个能力的依赖和退出条件。选哪种方式取决于现有执行端能理解多复杂的命令，以及任务是否需要同时协调多种资源。</p>
+<h3 id="section-4">RUA 怎样使用机器人</h3>
+<p>Robot-Use Agent（RUA）通过工具、程序或动作接口操作机器人。模型与硬件之间的执行框架常称为 harness。它决定模型能看到什么、能发出哪些命令、执行后收到哪些反馈。比较 RUA 时，把模型、执行框架和控制器三者的能力分别记录，能看清一项工作究竟改变了什么。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E4%B8%93%E9%A2%98_RUA%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%87%AA%E4%B8%BB%E6%89%A7%E8%A1%8C.md">RUA 专题</a></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>模型交给执行端的内容</th>
+<th>哪些工作由系统承担</th>
+<th>适合追问的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="方法"><span><a href="https://arxiv.org/abs/2610.02459">OpenRUA</a></span></td>
+<td data-label="模型交给执行端的内容"><span>读写数据、调用 ROS 2 的程序</span></td>
+<td data-label="哪些工作由系统承担"><span>提供终端、接口文档和基础工具</span></td>
+<td data-label="适合追问的问题"><span>编程智能体能否自行组织测量、运动和验证？</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span><a href="https://arxiv.org/html/2612.06021v1">Fast-RUA</a></span></td>
+<td data-label="模型交给执行端的内容"><span>简短判断和调用工具的 Python 程序</span></td>
+<td data-label="哪些工作由系统承担"><span>封装三维测量与控制接口，保留程序状态</span></td>
+<td data-label="适合追问的问题"><span>等待模型、等待工具和等待机械臂各花多久？</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span><a href="https://arxiv.org/html/2612.16356v1">Unified-RUA</a></span></td>
+<td data-label="模型交给执行端的内容"><span>文字、工具请求或短时连续轨迹</span></td>
+<td data-label="哪些工作由系统承担"><span>根据模型输出类型执行相应动作</span></td>
+<td data-label="适合追问的问题"><span>何时直接行动，何时停下来查信息？</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span><a href="https://arxiv.org/html/2612.45193v1">ORA</a></span></td>
+<td data-label="模型交给执行端的内容"><span>单个工具调用、组合工具的短程序或基于底层接口自写功能</span></td>
+<td data-label="哪些工作由系统承担"><span>按实验条件提供感知、几何与运动接口</span></td>
+<td data-label="适合追问的问题"><span>给同一模型不同的工具，哪些能力会改变？</span></td>
+</tr>
+</tbody></table>
+<p>OpenRUA 让编程智能体面对机器人已有的软件接口，程序可以在一次运行中反复读取状态。Fast-RUA 则给模型提供三维测量工具，用监督微调和仿真强化学习缩短决策过程。对读时尤其要看变量是否跨轮保留，程序能否在下一次模型调用前处理一个小错误。前者的自主编程能力与后者的预置工具都可能减少人工编排，所需的工程投入不同。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P699.md">P699</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P700.md">P700</a></p>
+<p>Fast-RUA 第 4.4 节提供了一个可核对的真机对照。相同 harness、Franka Research 3、五项新任务各 10 次，训练后的策略成功 35 次，基础模型成功 9 次。这个对照能说明后训练后的整个策略在这套工具下表现更好。要知道三维工具的贡献有多大，需要另外比较保留和移除这些工具的实验。论文中的单轮决策耗时也要与物理动作完成时间分开读。<a href="https://arxiv.org/html/2612.06021v1">Fast-RUA 表 2 与第 4.4 节</a></p>
+<p>Unified-RUA 将选择权进一步交给模型。起始标记决定它先思考还是直接生成动作。需要工具时，模型可以在获得新信息后复用已有上下文。生成轨迹时，通过并行查询和语言输出头中的专用词表得到连续轨迹。论文在 LIBERO 的 2,000 个回合中报告 95.4% 成功率。单张 RTX PRO 6000、批量为 1 时，整回合平均推理耗时为每块 204.2 毫秒。每块覆盖 0.4 秒、含 8 步动作。20 Hz 指轨迹执行频率，判断机器人会不会停顿还要看慢速决策发生在哪些时刻。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P701.md">P701</a> · <a href="https://arxiv.org/html/2612.16356v1">Unified-RUA 表 1 与第 4.1 节</a></p>
+<h2 id="section-5">空间理解与主动观察</h2>
+<p>机器人离开房间后想再次定位目标，可以取回过去看到的画面，也可以从已重建的空间中换个角度观察。两种做法对位置误差、遮挡和计算成本的敏感程度不同。</p>
+<p><strong>NavProbe 用索引定位证据。</strong> 它把地点、路径和地标组织成可检索记录，保留当前子目标及其完成条件。信息不足时，系统查询特定的历史图像或几何记录，更新子目标，再选择航点、回退或停止。它适合研究长指令中的顺序与参照关系，例如“经过第二扇门后左转”，哪一帧能证明已经经过第一扇门。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P360.md">P360</a> · <a href="https://arxiv.org/abs/2609.27526">NavProbe 原文</a></p>
+<p><strong>3DWorld-Nav 让智能体从虚拟视点查看已探索区域。</strong> 模型可以调整渲染视角，在图像中点选位置，系统使用深度和相机参数还原三维目标，再交给导航模块。已经观测过的区域可以换角度重看，尚未覆盖的区域需要新的实测信息。读原文消融时，应区分三维重建、视角选择与点选接口各自的影响。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P686.md">P686</a> · <a href="https://arxiv.org/html/2612.05553v1">3DWorld-Nav 原文</a></p>
+<p><strong>Robo-Harness K1 把同样的问题缩小到桌面抓取。</strong> 模型可以调用区域定位、深度测量、空间锚点和抓姿候选工具。换一个相机视角之后，系统需要确认两次指向的是同一个物体。模型还要检查抓取后物体是否跟随夹爪移动。这个案例把导航中的空间记忆和操作中的物体身份关联起来。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P705.md">P705</a> · <a href="https://arxiv.org/abs/2609.29389">K1 原文</a></p>
+<h3 id="section-6">WorldRUA 何时值得再看一次</h3>
+<p>WorldRUA 将场景模型用于执行前的程序演练。它根据下一步动作需要决定局部几何精度。假如手臂将从杯子和墙之间穿过，关键问题是现有位置误差是否足以改变碰撞判断。若会改变，智能体主动调整相机去补观察。若距离足够大，粗略模型就能支持当前决策。原文公式 1 定义了这种判断所用的余量。</p>
+<p>它与第四份报告中的 V-JEPA 2-AC 都会在行动前预测结果。V-JEPA 2-AC 用目标图特征评价候选动作，WorldRUA 主要检查程序中的动作能否在当前几何和不确定性条件下执行。检查结果依赖场景建模及误差估计。作者在双臂真机的三个多阶段任务中报告 12 次试验成功 8 次，对照成功 5 次。这个样本适合追查具体失败原因，进一步估计可靠性还需要更多场景和重复试验。<a href="https://arxiv.org/html/2612.38306v2">WorldRUA v2 第 3 节与实机评测</a> · <a href="https://arxiv.org/html/2506.09985v1">V-JEPA 2-AC 图 7</a></p>
+<h2 id="section-7">执行核验与重规划</h2>
+<h3 id="section-8">e2RUA 让模型在同一环境里回答和动手</h3>
+<p>一项任务可以分成识别物品、理解要求、规划步骤、确定三维位置和完成动作。e2RUA 将视觉问答与实际双臂操作放在同一个评测协议里，因此可以追踪能力在何处中断。研究团队还用这些记录修订工具和反馈接口，同时固定执行模型和评测协议。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P704.md">P704</a> · <a href="https://arxiv.org/html/2612.10501v1">e2RUA 原文</a></p>
+<p><strong>读附录图 S15 时要看筛选条件。</strong> 五个模型各做 120 个同分布案例，共 600 对模型与案例。基础感知、任务理解和规划题均答对的有 56 对，其中 34 对没有推进任务，22 对取得部分进展，最终完成数为零。筛选条件没有涵盖三维定位、抓取和放置。这个结果提示，问答表现与实际执行之间仍有一段需要单独测量的能力链。图 S16 进一步比较二维指点和三维物体中心定位，适合一起读。<a href="https://arxiv.org/html/2612.10501v1">e2RUA 附录 S4.1–S4.2</a></p>
+<h3 id="section-9">Body-of-Thought 把全身技能退出与任务完成分开</h3>
+<p>在 G1 搬箱案例中，箱子放下后控制器继续动作，机器人出现失衡。智能体根据真机日志在仿真中加入扰动，修改技能的提前退出逻辑，验证后再部署。即便站稳了，箱子仍可能落在目标区外。上层需要重新检查物体位置，再决定是否重试。</p>
+<p>这个案例可以拆成两个判断。身体恢复站立并满足退出条件时，控制权可以交还。箱子位置满足目标条件时，任务才能继续。读图 3 时再看图 6 的仿真实验，后者涉及为搬箱训练专项控制器。这样能区分修订技能程序和重新训练运动策略的作用。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P763.md">P763</a> · <a href="https://arxiv.org/html/2612.37604v1">Body-of-Thought 原文</a></p>
+<h2 id="section-10">记忆与技能积累</h2>
+<table>
+<thead>
+<tr>
+<th>工作</th>
+<th>保留什么</th>
+<th>下一次怎样使用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="工作"><span><a href="https://arxiv.org/html/2603.03596v1">MEM</a></span></td>
+<td data-label="保留什么"><span>当前任务的文字事件摘要与近期视频</span></td>
+<td data-label="下一次怎样使用"><span>上层根据进度组织下一步，低层根据近期视觉连续操作</span></td>
+</tr>
+<tr>
+<td data-label="工作"><span><a href="https://arxiv.org/abs/2611.27689v2">Embodied-Harness</a></span></td>
+<td data-label="保留什么"><span>从执行轨迹中提炼的操作指导</span></td>
+<td data-label="下一次怎样使用"><span>反思模块找出失败原因，执行模块在新尝试中读取修订后的指导</span></td>
+</tr>
+<tr>
+<td data-label="工作"><span><a href="https://arxiv.org/abs/2612.32725">WBC-Agent</a></span></td>
+<td data-label="保留什么"><span>可复用的全身技能程序和适用条件</span></td>
+<td data-label="下一次怎样使用"><span>组合已有技能，按仿真反馈改写目标，交给全身策略执行</span></td>
+</tr>
+<tr>
+<td data-label="工作"><span><a href="https://arxiv.org/html/2612.41437v2">RUA-R1</a></span></td>
+<td data-label="保留什么"><span>从跨环境交互中学到的策略参数</span></td>
+<td data-label="下一次怎样使用"><span>在新场景中选择感知工具、动作请求和纠错步骤</span></td>
+</tr>
+</tbody></table>
+<p>MEM 的长时记忆可以记住哪些餐具已经收好，短时视频记忆帮助机器人在手臂遮挡时继续追踪手边的物体。作者展示了最长约 15 分钟的任务。阅读第 III 节时，注意上层会用上一版文字记忆生成下一版。一次错误的“已经完成”记录可能影响后续多步选择，值得检查系统在什么条件下会重新观察。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P400.md">P400</a> · <a href="https://arxiv.org/html/2603.03596v1">MEM 第 III 节</a></p>
+<p>Embodied-Harness 把执行和反思交给两个角色。反思者根据轨迹和反馈提炼可复用指导，模型参数保持冻结。WBC-Agent 进一步把经验写成技能程序，程序指定部分身体目标，已有全身策略协调其余关节。读 WBC-Agent 时应特别看仿真中可直接获得的物体真值怎样替换为真实感知，以及何时用程序生成数据去训练可部署策略。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P603.md">P603</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P761.md">P761</a> · <a href="https://arxiv.org/abs/2612.32725">WBC-Agent 原文</a></p>
+<h2 id="section-11">把 RUA-R1、ORA 和 WorldRUA 放在一起读</h2>
+<p>沿着<strong>机器人抓空后怎样改进</strong>这个问题，可以对照三项工作。 <a href="../../notes/rua-r1/index.html">RUA-R1 精读</a></p>
+<ul>
+<li><strong>RUA-R1 研究模型怎样从多种环境的交互中学习。</strong> 工具框架统一几何和动作接口。不同仿真器的回合耗时相差可达 20 倍，异步采样时快环境容易占满训练批次，慢环境的轨迹还可能来自较旧的策略。DAGPO 处理这些训练问题，并平衡跨环境采样与各环境的任务难度。阅读时把工具接口、数据分配和参数更新分开标注。<a href="https://arxiv.org/html/2612.41437v2">RUA-R1 v2 图 3 与第 3 节</a></li>
+<li><strong>ORA 研究模型需要哪些外部支持。</strong> 它在同一模型下调整感知支持与动作抽象。作者发现所测开放权重模型可以自己编写部分感知程序，但移除深度和相机标定带来的影响很大。短程序组合工具也能减少反复调用的开销。先看第 3.3 节的接口设计，再读第 5、6 节的消融，留意不同模型是否有相同偏好。<a href="https://arxiv.org/html/2612.45193v1">ORA 原文</a></li>
+<li><strong>WorldRUA 研究如何在实际操作前发现风险。</strong> 抓取前演练可以提前暴露碰撞或位置不确定性，场景模型还能供后续任务使用。精读时把演练耗时、主动观察次数和实际机器人动作次数分别记录，判断省下的实机试错是否抵得上额外计算。<a href="https://arxiv.org/html/2612.38306v2">WorldRUA v2</a></li>
+</ul>
+<h2 id="section-12">推荐阅读顺序</h2>
+<ol>
+<li><strong>先读 RUA 专题和 Hi Robot。</strong> 用搬箱子画一条从任务语言到动作再到传感反馈的时间轴，标出上层修改指令的时机。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E4%B8%93%E9%A2%98_RUA%E4%B8%8E%E6%9C%BA%E5%99%A8%E4%BA%BA%E8%87%AA%E4%B8%BB%E6%89%A7%E8%A1%8C.md">专题导读</a> · <a href="https://arxiv.org/html/2502.19417v1">Hi Robot</a></li>
+<li><strong>读 e2RUA 图 S15、S16，再读 ORA 的工具消融。</strong> 先定位问答与执行的差距，再找能缓解具体失败的工具。这两篇可以和 RUA-R1 的训练方法对照阅读。<a href="https://arxiv.org/html/2612.10501v1">e2RUA</a> · <a href="https://arxiv.org/html/2612.45193v1">ORA</a></li>
+<li><strong>对读 OpenRUA、Fast-RUA、Unified-RUA。</strong> 把一轮输出改写成伪代码，分别标记程序内部反馈、跨轮反馈和动作块执行时间。<a href="https://arxiv.org/abs/2610.02459">OpenRUA</a> · <a href="https://arxiv.org/html/2612.06021v1">Fast-RUA</a> · <a href="https://arxiv.org/html/2612.16356v1">Unified-RUA</a></li>
+<li><strong>读 NavProbe、3DWorld-Nav、WorldRUA。</strong> 选择同一个遮挡场景，标注何时取回历史、何时换虚拟视点、何时需要移动真实相机。<a href="https://arxiv.org/abs/2609.27526">NavProbe</a> · <a href="https://arxiv.org/html/2612.05553v1">3DWorld-Nav</a> · <a href="https://arxiv.org/html/2612.38306v2">WorldRUA</a></li>
+<li><strong>用 MEM、Embodied-Harness、WBC-Agent 和 Body-of-Thought 收尾。</strong> 追踪一次失败之后，哪些信息留在当前任务、哪些能跨任务复用、哪些需要重新训练。最后把全身技能的退出条件接回第二份报告的控制器。<a href="https://arxiv.org/html/2603.03596v1">MEM</a> · <a href="https://arxiv.org/abs/2611.27689v2">Embodied-Harness</a> · <a href="https://arxiv.org/abs/2612.32725">WBC-Agent</a> · <a href="https://arxiv.org/html/2612.37604v1">Body-of-Thought</a></li>
+</ol>
+<h2 id="section-13">适合做成专题综述的问题</h2>
+<p><strong>长程任务的失败恢复应该写在工具里、交给上层模型，还是通过训练获得？</strong> 建议先固定一个双臂或轮臂搬运任务，设定三个可重现的失败场景。目标被遮挡、抓空、放置偏离目标区。逐篇记录谁检测到失败、拿到什么观测、触发哪种恢复动作，以及之前完成的工作能否保留。若后续做仿真实验，可以固定模型和动作预算，仅改变返回信息的粒度，比较恢复成功率、重复动作数与总耗时。这是待验证的实验设计。</p>
+<nav aria-label="系列阅读" class="review-series"><a href="../world-action-models/index.html">← 世界模型与通用动作策略</a><a href="../index.html">五条主线</a></nav></div></article></div></div></div><div class="wrapper-footer-mobile"><footer class="footer"><div class="site-footer"><div class="site-footer-brand"><a class="site-footer-name" href="../../index.html">具身札记</a><p>AI 与机器人研究笔记。记录方法、证据与待验证的问题。</p></div><nav class="site-footer-col" aria-label="网站导航"><p class="site-footer-heading">浏览</p><a href="../../research/index.html">论文精读</a><a href="../index.html">专题综述</a><a href="../../about/index.html">关于</a></nav><nav class="site-footer-col" aria-label="联系"><p class="site-footer-heading">联系</p><a href="https://github.com/lqecho" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><div class="site-footer-meta"><span>© 2026 lqecho</span><span>Design adapted from <a href="https://tingdeliu.github.io/" target="_blank" rel="noopener noreferrer">Tingde Liu</a></span><a href="../../assets/notes/LICENSE-TingdeLiu.txt">MIT License</a></div></div></footer></div><dialog class="article-lightbox" id="article-lightbox" aria-label="原图预览"><button class="article-lightbox-close" type="button" aria-label="关闭预览">×</button><figure><img src="" alt=""><figcaption></figcaption></figure></dialog><script src="../../assets/notes/article-ui.js" defer></script></body></html>

@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN" class="article-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="为什么机器人能举起箱子，却在迈出第一步时松手？从接触反馈追踪全身操作中的失败。 代表论文包括 HDMI、DoorMan、SplitAdapter。"><meta name="color-scheme" content="light dark"><meta name="site-release" content="humanoid-motion-reviews-20261230"><title>物体交互与全身操作 – 具身札记</title><link rel="stylesheet" href="../../assets/notes/style.css"><link rel="stylesheet" href="../../assets/notes/adaptations.css"><script src="../../assets/notes/theme.js"></script><script src="../../assets/notes/site-nav.js" defer></script><style>
+  .article-page .entry .review-series {display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;border-top:1px solid var(--rule);padding:22px 0;margin:42px 0 0;font-size:15px}
+  .article-page .entry .review-equation {text-align:center;font-family:Georgia,serif;font-style:italic;font-size:1.25em}
+  .article-page .entry .review-equation sub {font-style:normal;font-size:.7em}
+  .article-page .entry .article-table-fit td,.article-page .entry .article-table-fit th {text-align:left;vertical-align:top}
+  @media(max-width:680px){
+    .article-page .entry .article-table-fit table,.article-page .entry .article-table-fit tbody,.article-page .entry .article-table-fit tr {display:block}
+    .article-page .entry .article-table-fit thead {position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+    .article-page .entry .article-table-fit tr {padding:12px 0;border-top:1px solid var(--rule)}
+    .article-page .entry .article-table-fit tr:first-child {border-top:0}
+    .article-page .entry .article-table-fit td {display:grid;grid-template-columns:minmax(5em,28%) minmax(0,1fr);gap:12px;border:0;padding:5px 12px}
+    .article-page .entry .article-table-fit td::before {content:attr(data-label);color:var(--muted);font-size:.92em}
+    .article-page .entry .article-table-fit td>span {min-width:0}
+  }
+</style></head><body class="no-sidebar article-page has-article-toc"><a class="article-skip-link" href="#main">跳至正文</a><header class="article-masthead"><a class="article-brand" href="../../index.html" aria-label="具身札记首页" title="具身札记"><svg class="site-mark" data-icon="literature-stack" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33H7V7h23v3M14 38h-2V12h23v3"/><path d="M18 17h23v25H18zM23 24h13M23 29h13M23 34h8"/></g><path class="site-mark-bookmark" d="M18 17h5v7l-2.5-2-2.5 2Z"/></svg></a><nav aria-label="网站导航"><a href="../../index.html" data-shortcut="h" aria-keyshortcuts="H"><span class="nav-key" aria-hidden="true">[H]</span>首页</a><a href="../../research/index.html" data-shortcut="r" aria-keyshortcuts="R"><span class="nav-key" aria-hidden="true">[R]</span>论文</a><a href="../index.html" data-shortcut="s" aria-keyshortcuts="S" aria-current="page"><span class="nav-key" aria-hidden="true">[S]</span>综述</a><a href="../../about/index.html" data-shortcut="a" aria-keyshortcuts="A"><span class="nav-key" aria-hidden="true">[A]</span>关于</a></nav><div class="article-header-actions"><button class="theme-toggle" type="button" data-theme-toggle data-lang="zh-CN" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 14a8.7 8.7 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg><span data-theme-label>主题</span></button></div></header><div class="article-hero-shell"><header class="article-hero"><div class="article-hero-category"><span aria-hidden="true">[ S ]</span>专题综述 / 小脑控制</div><h1>物体交互与全身操作</h1><p class="article-deck">为什么机器人能举起箱子，却在迈出第一步时松手？从接触反馈追踪全身操作中的失败。</p><dl class="article-facts"><div><dt>作者</dt><dd>lqecho</dd></div><div><dt>更新日期</dt><dd><time datetime="2026-12-30">2026-12-30</time></dd></div><div><dt>预计阅读</dt><dd data-reading-time>—</dd></div></dl><div class="article-hero-bottom"><ul class="article-topics" aria-label="主题"><li><a href="../../research/index.html#control">移动操作</a></li><li><a href="../../research/index.html#control">触觉</a></li><li><a href="../../research/index.html#control">接触规划</a></li></ul></div></header></div><div class="article-progress" aria-hidden="true"><span class="article-progress-bar"></span></div><button class="article-toc-trigger" type="button" aria-label="打开目录" aria-controls="article-toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4V6Zm4 0h12v2H8V6ZM4 11h2v2H4v-2Zm4 0h12v2H8v-2ZM4 16h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg><span>目录</span></button><button class="article-toc-overlay" type="button" aria-label="关闭目录" tabindex="-1"></button><div class="article-reading-shell"><aside class="article-toc" id="article-toc" aria-label="文章导航" aria-hidden="true"><div class="article-toc-nav"><nav aria-label="网站导航"><a href="../../index.html">首页</a><a href="../../research/index.html">论文</a><a href="../../reviews/index.html">综述</a></nav><button class="article-toc-close" type="button" aria-label="关闭目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 5.3 12 12-1.4 1.4-12-12 1.4-1.4Zm10.6 0 1.4 1.4-12 12-1.4-1.4 12-12Z"/></svg></button></div><div class="article-toc-heading"><span>目录</span><span class="article-toc-depth">本文导航</span></div><nav class="article-toc-scroll" aria-label="本文目录"><ul class="article-toc-list" id="article-toc-list"><li class="toc-level-2"><a class="article-toc-link" href="#section-1">怎样把六条路线放在一起</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-2">一、交互模仿如何把动作和物体连起来</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-3">二、接触规划与执行如何指定动作的物理效果</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-4">三、任务强化学习如何解决长程探索</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-5">四、分层技能与统一策略怎样复用已有能力</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-6">五、精确柔顺与触觉如何改变执行动作</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-7">六、动态适配与状态预测什么时候有用</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-8">从人形迁移到轮臂，哪些问题值得保留</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-9">推荐阅读顺序</a></li></ul></nav><div class="article-reading-status"><div class="article-reading-meter" aria-hidden="true"><span></span></div><span class="article-reading-percent">0%</span><span>已阅读</span></div></aside><div id="main" role="main" class="wrapper-content withtoc"><div class="container"><article class="posts paper-figures prose-reading"><div class="entry"><p class="source-links"><a href="../index.html">五条主线</a><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/技术与研究/研究方向_物体交互与全身操作.md" target="_blank" rel="noopener noreferrer">仓库方向页</a><a href="article.md">Markdown</a></p><p>想象人形机器人把一个箱子从地上搬到货架。双手按示范伸到了箱子两侧，箱子却没离地。接下来，机器人可能收紧双臂、改变躯干姿态，或者先把脚移到更有利的位置。<strong>判断一套方法是否学会了操作，要看它能否通过接触改变物体状态，以及状态偏离预期时能否继续完成任务。</strong></p>
+<p>这份报告沿用仓库的六条技术路线，选取 12 篇代表作。正文以论文的方法、实验和消融为依据，P 编号链接指向仓库的中文导读。文中的搬箱诊断和轮臂迁移属于阅读分析，实验数字均来自各篇论文。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91_%E7%89%A9%E4%BD%93%E4%BA%A4%E4%BA%92%E4%B8%8E%E5%85%A8%E8%BA%AB%E6%93%8D%E4%BD%9C.md">仓库方向页</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/04_LocoManip.md">移动操作索引</a></p>
+<h2 id="section-1">怎样把六条路线放在一起</h2>
+<p>身体与物体交互（HOI）研究人或机器人怎样通过接触改变物体。全身移动操作（loco-manipulation）还要处理移动和操作之间的相互影响。搬箱时，箱子抬得越高，身体越需要调整重心。迈步会改变手臂与箱子的相对位置，握持也会影响脚下支撑。六条路线分别处理这段过程中的不同问题，同一套系统常会用到几条。</p>
+<table>
+<thead>
+<tr>
+<th>技术路线</th>
+<th>搬箱时的问题</th>
+<th>要观察的量</th>
+<th>代表作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="技术路线"><span>交互模仿</span></td>
+<td data-label="搬箱时的问题"><span>示范里的哪些关系必须保留？</span></td>
+<td data-label="要观察的量"><span>身体、箱子与接触的同步变化</span></td>
+<td data-label="代表作"><span>PhysHOI、HDMI</span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>接触规划与执行</span></td>
+<td data-label="搬箱时的问题"><span>什么时候碰、哪里碰、怎样碰？</span></td>
+<td data-label="要观察的量"><span>接触部位、时机、相对速度</span></td>
+<td data-label="代表作"><span>ContactMimic、HITTER</span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>任务强化学习</span></td>
+<td data-label="搬箱时的问题"><span>怎样学会完成整个任务？</span></td>
+<td data-label="要观察的量"><span>阶段进度、成败、探索代价</span></td>
+<td data-label="代表作"><span>DoorMan、PACE</span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>分层技能</span></td>
+<td data-label="搬箱时的问题"><span>怎样把已有能力组合成新动作？</span></td>
+<td data-label="要观察的量"><span>子目标、技能权重、关节目标</span></td>
+<td data-label="代表作"><span>SkillBlender、ULTRA</span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>精确柔顺与触觉</span></td>
+<td data-label="搬箱时的问题"><span>接触后要继续用力还是退让？</span></td>
+<td data-label="要观察的量"><span>力、力矩、局部形变、滑移</span></td>
+<td data-label="代表作"><span>WT-UMI、TouchGuide</span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>动态适配与状态预测</span></td>
+<td data-label="搬箱时的问题"><span>换了负载或遇到卡阻，怎样调整？</span></td>
+<td data-label="要观察的量"><span>交互历史、预测误差、目标距离</span></td>
+<td data-label="代表作"><span>SplitAdapter、ContactWorld</span></td>
+</tr>
+</tbody></table>
+<h2 id="section-2">一、交互模仿如何把动作和物体连起来</h2>
+<p><strong>PhysHOI</strong> 把人和物体的轨迹放在同一时间轴上。身体跟踪项描述姿态，物体跟踪项约束物体运动，交互图记录身体与物体的相对位置。作者再加一张接触图，用二值边表示哪些部位在这一帧接触了物体。策略在物理仿真中用 PPO 学习，实际运动由关节控制和碰撞共同产生。</p>
+<p>图 7 的抛球案例很好地解释了接触图的价值。仅靠轨迹约束时，角色甚至可能用头去控制球。接触图能让错误部位的碰撞受到惩罚。表 2 中 Toss 的 84.8% 是<strong>逐帧</strong>模仿成功率，要求身体和物体位置误差分别小于 0.1 米和 0.2 米，同时接触边正确。这里评测的是仿真角色，接触边只给出是否发生接触。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P476.md">P476</a> · <a href="https://arxiv.org/html/2312.04393v1">PhysHOI 第 4–5 节及图 7</a></p>
+<p><strong>HDMI</strong> 把问题推进到人形真机。先从单目视频恢复人体运动并重定向，把物体运动和接触点一起做成参考。训练时策略在参考关节姿态附近学习修正量。比如跪下抓行李箱时，以跪姿为起点探索，比每步都围绕默认站姿探索更容易学会接近箱子。图 9 给出了这两种动作表示的对照。</p>
+<p>真机执行需要实时物体反馈。论文在 G1 骨盆和物体上安装动捕标记，将物体位姿转换到机器人根坐标系。作者报告了连续 67 次穿门，阅读时应把这组结果和动捕条件一起记录。<strong>视频解决示范来源，动捕解决执行时的定位。</strong> <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P099.md">P099</a> · <a href="https://arxiv.org/html/2509.16757v1">HDMI 第 IV 节、图 9 与局限</a></p>
+<h2 id="section-3">二、接触规划与执行如何指定动作的物理效果</h2>
+<p><strong>ContactMimic</strong> 把接触要求直接交给跟踪器。保持参考关键点不变，只切换身体部位的接触标签，机器人就可以在擦板时贴住板面或从板前掠过。训练数据刻意构造同一类姿势搭配不同接触要求的例子，促使策略使用这条额外指令。这里的接触标签是期望值，真实效果要靠擦痕等外部证据判断。</p>
+<p>表 2 中，G1 擦白板的两种指令各试 5 次，都达到了各自要求。附录还说明每次试验前会人工对齐物体，且每种动作单独训练策略。更值得看的是附录中的反例。当关键点贴得太近，避开接触会明显增加跟踪误差，策略有时仍会碰到物体。这正是两个训练目标发生冲突时的表现。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P661.md">P661</a> · <a href="https://arxiv.org/html/2607.08742v1">ContactMimic 表 2 与附录</a></p>
+<p><strong>HITTER</strong> 处理的是更短暂的接触。对乒乓球来说，碰到球只完成了第一步，还要让球以合适的速度和方向离开球拍。规划器用来球历史估算未来轨迹，在预设击球平面上求出时间和位置，再根据落点目标反推球拍速度。全身策略根据剩余时间、球拍目标和身体状态协调移步与挥拍。这个接口使人可以分别检查球路估计、击球目标和身体执行误差。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P472.md">P472</a> · <a href="https://arxiv.org/html/2508.21043v1">HITTER 第 IV 节</a></p>
+<h2 id="section-4">三、任务强化学习如何解决长程探索</h2>
+<p><strong>DoorMan</strong> 的困难在于，训练初期连把手都抓不住，策略很少见到推门和穿门的状态。作者先让能读取门体、铰链等仿真信息的教师用 PPO 学习，再从成功到达的中间状态重新开始训练。这样，后半段也能获得足够的练习。阶段重置是仿真训练手段，部署时需要从门外连续完成任务。</p>
+<p>学生使用机载 RGB 和本体反馈。DAgger 让学生自己执行，再由教师在学生实际到达的状态上给出动作监督。最后用 GRPO 按整段任务结果继续优化，改善视觉遮挡下的行为。论文把成功定义为穿门并到达门框另一侧 1 米处。读图 2 时应分清三种信号分别解决的难题。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P092.md">P092</a> · <a href="https://arxiv.org/html/2512.01061v1">DoorMan 第 2–3 节</a></p>
+<p><strong>PACE</strong> 用同一个学习策略协调乒乓球步法和挥拍。部署时，轻量预测器从近期球位置估计未来球路，帮助策略提前站位。训练时另有物理预测器，为奖励和价值估计提供更准确的未来信息。它能把一次回球失败分解成更早的学习信号，例如是否靠近拦截位置，以及击球后能否过网。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P473.md">P473</a> · <a href="https://arxiv.org/html/2509.21690v1">PACE 方法与消融</a></p>
+<table>
+<thead>
+<tr>
+<th>对照项</th>
+<th>HITTER</th>
+<th>PACE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="对照项"><span>预测如何进入决策</span></td>
+<td data-label="HITTER"><span>显式规划击球点、击球时间与拍速</span></td>
+<td data-label="PACE"><span>预测结果作为策略输入，训练时另作奖励依据</span></td>
+</tr>
+<tr>
+<td data-label="对照项"><span>步法与挥拍如何协调</span></td>
+<td data-label="HITTER"><span>全身策略执行规划目标</span></td>
+<td data-label="PACE"><span>统一策略从球路和本体状态学习配合</span></td>
+</tr>
+<tr>
+<td data-label="对照项"><span>真机条件</span></td>
+<td data-label="HITTER"><span>G1，外部动捕，26 次抛球</span></td>
+<td data-label="PACE"><span>Booster T1，外部动捕，发球机从球台中心发 31 球</span></td>
+</tr>
+<tr>
+<td data-label="对照项"><span>论文报告</span></td>
+<td data-label="HITTER"><span>击中 25 球，有效回球 24 球</span></td>
+<td data-label="PACE"><span>击中 29 球，有效回球 19 球</span></td>
+</tr>
+</tbody></table>
+<p>两篇的本体、来球分布和试验规模不同。更适合比较的是每篇内部从击中到有效回球的损失。PACE 有 10 次击中后未能有效回球，这会引出一个具体问题，球拍速度和朝向的控制误差各占多少？现有计数只能定位到击球之后的结果差异。 <a href="https://arxiv.org/html/2508.21043v1">HITTER 图 7</a> · <a href="https://arxiv.org/html/2509.21690v1">PACE 实机实验</a></p>
+<h2 id="section-5">四、分层技能与统一策略怎样复用已有能力</h2>
+<p><strong>SkillBlender</strong> 先训练行走、伸手、下蹲和跨步四种原语。每种原语都能输出全身关节目标。高层为原语指定子目标，再给每个关节分配混合权重。比如边走边推箱子时，腿部可以更多采用行走原语的输出，肩臂更多采用伸手原语，躯干的权重随阶段调整。</p>
+<p>它和按顺序切换技能的区别在于，两种技能可以在同一时刻影响同一个关节。读式（1）和图 7 时，注意权重如何限制输出，再看去掉 Softmax 的消融。关节目标可以平滑混合，实际接触力还取决于身体、物体和支撑条件。SkillBench 的主要对照在仿真中完成，固定了手和腕的自由度。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P109.md">P109</a> · <a href="https://arxiv.org/html/2506.09366v1">SkillBlender 第 4 节、图 7</a></p>
+<p><strong>ULTRA</strong> 把复用放在同一套控制策略内部。先用物理重定向生成参考，训练读取完整信息的跟踪教师。学生通过掩码识别哪些输入可用，既能接收逐帧的身体参考，也能根据稀疏物体目标和深度点云行动。蒸馏后再用 PPO 扩展目标范围，同时保留部分蒸馏训练。</p>
+<p>表 IV 把 G1 的设置拆开报告。密集参考跟踪为 19/26。稀疏目标下，机载第一视角的竖直和横向任务分别为 5/10、6/10。后者执行时使用机载观测，动捕用于评判成功。<strong>比较两类方案时，先问新任务要提供哪些信息。</strong> SkillBlender 的高层需要可用原语和子目标，ULTRA 需要能表达目标的输入和相应训练覆盖。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P676.md">P676</a> · <a href="https://arxiv.org/html/2603.03279v3">ULTRA 第 IV 节、表 IV 与训练附录</a></p>
+<h2 id="section-6">五、精确柔顺与触觉如何改变执行动作</h2>
+<p><strong>WT-UMI</strong> 用同一套触觉装置采集人类示范和机器人遥操作。前者记录自然受力，后者提供机器人可执行的动作。系统用遥操作数据学习怎样修正人体末端目标，再预测一段位姿和力轨迹。执行时，导纳控制器根据目标力和实测力的差值调整运动。搬软垫时，材料变形会改变接触位置，控制器可以据此修正位移。论文五项任务中，前三项有量化比较，后两项展示人机协作。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P140.md">P140</a> · <a href="https://arxiv.org/html/2606.13232v1">WT-UMI 第 4–5 节</a></p>
+<p><strong>TouchGuide</strong> 从另一个位置加入触觉。视觉策略先生成粗略动作，接触模型用当前视觉、触觉和候选动作估计相容程度。在扩散或流匹配采样后期，模型用评分梯度调整动作。基础策略可以保留原权重，接触模型仍需针对任务训练。读这篇时可用插钥匙做对照，WT-UMI 关注执行时实际受力偏离多少，TouchGuide 关注这段候选动作是否适合当前接触状态。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P421.md">P421</a> · <a href="https://arxiv.org/html/2601.20239v1">TouchGuide 第 IV 节</a></p>
+<h2 id="section-7">六、动态适配与状态预测什么时候有用</h2>
+<p><strong>SplitAdapter</strong> 回到搬箱。箱子变重和电机响应变慢都可能让手臂落后于预期，但需要不同的补偿。作者用两支编码器分别从交互历史推断负载和本体动力学，再调制冻结策略的中间特征。负载信息主要影响较早层的整体姿态，动力学信息影响靠近输出的层。预测任务帮助训练这些表示，部署时用历史更新策略条件。</p>
+<p>表 2 的 G1 实验组合了三档质量和三档高度，每个组合试 3 次。基础策略举起箱子 22/27 次，完成搬运和放置 16/27 次。SplitAdapter 对应为 27/27 和 26/27。训练质量为 0.5–5 千克，测试中的 6 千克属于范围外。这个实验适合观察<strong>举起后的稳定性</strong>，并结合表 1 的消融判断两个编码器各自的作用。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P110.md">P110</a> · <a href="https://arxiv.org/html/2606.03297v1">SplitAdapter 第 3.5 节、表 1–2 与附录</a></p>
+<p><strong>ContactWorld</strong> 在执行时显式预测候选动作的后果。模型编码点云和指尖形变，预测动作作用后的状态，规划器用预测终点与目标之间的差距筛选序列。每轮向前预测 6 步，只执行第 1 步，再用新观测重新规划。图 8 显示，预测步数过长时两类表示的表现都会下降。</p>
+<p>在 Franka Panda 的 USB 插入试验中，纯点云成功 2/30 次，加入指尖形变及剪切信息后为 9/30 次。图 16 展示了触碰孔沿后纠偏的过程。它提供了局部接触规划的证据，迁移到全身操作时还要处理底盘或脚步对手部接触的影响。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P728.md">P728</a> · <a href="https://arxiv.org/html/2606.13877v3">ContactWorld 图 8、图 16 与真机结果</a></p>
+<h2 id="section-8">从人形迁移到轮臂，哪些问题值得保留</h2>
+<p>以推门为例，两个平台都要先找到把手，建立接触，再根据门板运动调整身体与手的位置。可以共享的是<strong>任务进度和接触反馈的定义</strong>。例如，把手是否转到位、门板是否打开、手是否持续接触、底盘是否已经通过门框。</p>
+<p>人形需要在换脚支撑时维持平衡，轮臂要检查底盘转弯空间、轮地滑移、臂展和底盘受力。以常见差速底盘为例，手臂需要横向补偿时，底盘无法直接横移，规划器就要提前选好接近角度。把人形的步态奖励直接移植过来，解释不了这类失败。更适合比较的是不同站位下的可达性、接触保持时间和最终任务成功率。</p>
+<p>如果想做轮臂 RL 选题，可以先在仿真中固定门型、初始距离和相机配置，对比“底盘先停稳再操作”和“底盘与手臂共同调整”。记录首次接触、解锁、门板开启和通过四个阶段的成功次数，再看底盘滑移与末端误差。这样能判断收益首先出现在哪一步。这里是实验设计建议，尚未执行。</p>
+<h2 id="section-9">推荐阅读顺序</h2>
+<ol>
+<li><strong>先读 PhysHOI 图 7，再读 ContactMimic 表 2。</strong> 画出三列，分别写下示范中的接触、控制器收到的接触要求和真正发生的接触。用擦板例子检验三者是否一致。</li>
+<li><strong>把 HDMI 和 DoorMan 放在一起读。</strong> 在两篇的系统图上标出训练与实机各能获得哪些观测。写清开门的成功判据，再找出哪一步最容易因把手遮挡而失败。</li>
+<li><strong>对照 HITTER 与 PACE。</strong> 只看球路预测、策略输入和实机统计三处。画出从观察到击球的时间线，标明哪一部分由物理模型给定，哪一部分由策略学习。</li>
+<li><strong>读 SkillBlender 式（1）与 ULTRA 表 IV。</strong> 给定“把箱子放上货架”的新目标，分别列出两个系统需要的输入、可以复用的模块和要补的训练数据。</li>
+<li><strong>读 WT-UMI 和 TouchGuide。</strong> 先问接触信号是目标、观测还是评分，再定位到动作生成过程中的具体位置。可以顺着仓库的触觉专题补读接触传感与力控。 <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E4%B8%93%E9%A2%98_%E8%A7%A6%E8%A7%89%E4%B8%8E%E6%8E%A5%E8%A7%A6%E6%99%BA%E8%83%BD.md">触觉与接触智能专题</a></li>
+<li><strong>最后读 SplitAdapter 与 ContactWorld。</strong> 对照历史适配和在线预测，记录推理时每次需要更新什么、需要计算多少步，以及什么情况下应重新观察。</li>
+</ol>
+<p>如果只读三篇，建议先读 <strong>HDMI → DoorMan → SplitAdapter</strong>。这条顺序把参考动作、视觉闭环和负载变化串到一起。读完可以用一个问题检验理解。机器人能把箱子举起来，却在迈步时掉落，现有日志里哪些观测能区分握持失效、支撑失稳和目标轨迹错误？</p>
+<nav aria-label="系列阅读" class="review-series"><a href="../whole-body-control/index.html">← 运动控制与全身行为</a><a href="../index.html">五条主线</a><a href="../world-action-models/index.html">世界模型与通用动作策略 →</a></nav></div></article></div></div></div><div class="wrapper-footer-mobile"><footer class="footer"><div class="site-footer"><div class="site-footer-brand"><a class="site-footer-name" href="../../index.html">具身札记</a><p>AI 与机器人研究笔记。记录方法、证据与待验证的问题。</p></div><nav class="site-footer-col" aria-label="网站导航"><p class="site-footer-heading">浏览</p><a href="../../research/index.html">论文精读</a><a href="../index.html">专题综述</a><a href="../../about/index.html">关于</a></nav><nav class="site-footer-col" aria-label="联系"><p class="site-footer-heading">联系</p><a href="https://github.com/lqecho" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><div class="site-footer-meta"><span>© 2026 lqecho</span><span>Design adapted from <a href="https://tingdeliu.github.io/" target="_blank" rel="noopener noreferrer">Tingde Liu</a></span><a href="../../assets/notes/LICENSE-TingdeLiu.txt">MIT License</a></div></div></footer></div><dialog class="article-lightbox" id="article-lightbox" aria-label="原图预览"><button class="article-lightbox-close" type="button" aria-label="关闭预览">×</button><figure><img src="" alt=""><figcaption></figcaption></figure></dialog><script src="../../assets/notes/article-ui.js" defer></script></body></html>

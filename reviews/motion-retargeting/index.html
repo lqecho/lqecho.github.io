@@ -1,0 +1,229 @@
+<!doctype html><html lang="zh-CN" class="article-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="同一段搬箱示范，换一台机器人后，怎样同时保留手物接触和身体平衡？ 代表论文包括 GMR、HOI-Retarget、PPATO。"><meta name="color-scheme" content="light dark"><meta name="site-release" content="humanoid-motion-reviews-20261230"><title>动作数据与跨本体迁移 – 具身札记</title><link rel="stylesheet" href="../../assets/notes/style.css"><link rel="stylesheet" href="../../assets/notes/adaptations.css"><script src="../../assets/notes/theme.js"></script><script src="../../assets/notes/site-nav.js" defer></script><style>
+  .article-page .entry .review-series {display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;border-top:1px solid var(--rule);padding:22px 0;margin:42px 0 0;font-size:15px}
+  .article-page .entry .review-equation {text-align:center;font-family:Georgia,serif;font-style:italic;font-size:1.25em}
+  .article-page .entry .review-equation sub {font-style:normal;font-size:.7em}
+  .article-page .entry .article-table-fit td,.article-page .entry .article-table-fit th {text-align:left;vertical-align:top}
+  @media(max-width:680px){
+    .article-page .entry .article-table-fit table,.article-page .entry .article-table-fit tbody,.article-page .entry .article-table-fit tr {display:block}
+    .article-page .entry .article-table-fit thead {position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+    .article-page .entry .article-table-fit tr {padding:12px 0;border-top:1px solid var(--rule)}
+    .article-page .entry .article-table-fit tr:first-child {border-top:0}
+    .article-page .entry .article-table-fit td {display:grid;grid-template-columns:minmax(5em,28%) minmax(0,1fr);gap:12px;border:0;padding:5px 12px}
+    .article-page .entry .article-table-fit td::before {content:attr(data-label);color:var(--muted);font-size:.92em}
+    .article-page .entry .article-table-fit td>span {min-width:0}
+  }
+</style></head><body class="no-sidebar article-page has-article-toc"><a class="article-skip-link" href="#main">跳至正文</a><header class="article-masthead"><a class="article-brand" href="../../index.html" aria-label="具身札记首页" title="具身札记"><svg class="site-mark" data-icon="literature-stack" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33H7V7h23v3M14 38h-2V12h23v3"/><path d="M18 17h23v25H18zM23 24h13M23 29h13M23 34h8"/></g><path class="site-mark-bookmark" d="M18 17h5v7l-2.5-2-2.5 2Z"/></svg></a><nav aria-label="网站导航"><a href="../../index.html" data-shortcut="h" aria-keyshortcuts="H"><span class="nav-key" aria-hidden="true">[H]</span>首页</a><a href="../../research/index.html" data-shortcut="r" aria-keyshortcuts="R"><span class="nav-key" aria-hidden="true">[R]</span>论文</a><a href="../index.html" data-shortcut="s" aria-keyshortcuts="S" aria-current="page"><span class="nav-key" aria-hidden="true">[S]</span>综述</a><a href="../../about/index.html" data-shortcut="a" aria-keyshortcuts="A"><span class="nav-key" aria-hidden="true">[A]</span>关于</a></nav><div class="article-header-actions"><button class="theme-toggle" type="button" data-theme-toggle data-lang="zh-CN" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 14a8.7 8.7 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg><span data-theme-label>主题</span></button></div></header><div class="article-hero-shell"><header class="article-hero"><div class="article-hero-category"><span aria-hidden="true">[ S ]</span>专题综述 / 模型与基础</div><h1>动作数据与跨本体迁移</h1><p class="article-deck">同一段搬箱示范，换一台机器人后，怎样同时保留手物接触和身体平衡？</p><dl class="article-facts"><div><dt>作者</dt><dd>lqecho</dd></div><div><dt>更新日期</dt><dd><time datetime="2026-12-30">2026-12-30</time></dd></div><div><dt>预计阅读</dt><dd data-reading-time>—</dd></div></dl><div class="article-hero-bottom"><ul class="article-topics" aria-label="主题"><li><a href="../../research/index.html#shared">动作重定向</a></li><li><a href="../../research/index.html#shared">接触约束</a></li><li><a href="../../research/index.html#shared">示范数据</a></li></ul></div></header></div><div class="article-progress" aria-hidden="true"><span class="article-progress-bar"></span></div><button class="article-toc-trigger" type="button" aria-label="打开目录" aria-controls="article-toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4V6Zm4 0h12v2H8V6ZM4 11h2v2H4v-2Zm4 0h12v2H8v-2ZM4 16h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg><span>目录</span></button><button class="article-toc-overlay" type="button" aria-label="关闭目录" tabindex="-1"></button><div class="article-reading-shell"><aside class="article-toc" id="article-toc" aria-label="文章导航" aria-hidden="true"><div class="article-toc-nav"><nav aria-label="网站导航"><a href="../../index.html">首页</a><a href="../../research/index.html">论文</a><a href="../../reviews/index.html">综述</a></nav><button class="article-toc-close" type="button" aria-label="关闭目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 5.3 12 12-1.4 1.4-12-12 1.4-1.4Zm10.6 0 1.4 1.4-12 12-1.4-1.4 12-12Z"/></svg></button></div><div class="article-toc-heading"><span>目录</span><span class="article-toc-depth">本文导航</span></div><nav class="article-toc-scroll" aria-label="本文目录"><ul class="article-toc-list" id="article-toc-list"><li class="toc-level-2"><a class="article-toc-link" href="#section-1">一、六条路线分别处理什么</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-2">二、恢复与生成，先分清参考的来源</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-3">GVHMR 怎样从移动相机中恢复人体运动</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-4">ECHO-G 为什么直接在机器人空间生成动作</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-5">三、GMR 与 NMR 怎样处理不同身体</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-6">GMR 的五步求解</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-7">NMR 把物理经验写进训练标签</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-8">四、从身体姿态到手物接触</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-9">UMR 和 HOI-Retarget 的约束落在哪里</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-10">为什么应同时看姿态误差和接触误差</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-11">五、把参考放入物理仿真</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-12">DynaRetarget 用后续失败修正早期动作</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-13">PPATO 让跟踪策略先处理平衡</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-14">六、扩充示范时，怎样判断新增数据有用</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-15">HumanoidMimicGen 重用局部技能，重新规划移动</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-16">Ego2X 把人手接触转到不同末端执行器</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-17">七、推荐阅读顺序与练习</a></li></ul></nav><div class="article-reading-status"><div class="article-reading-meter" aria-hidden="true"><span></span></div><span class="article-reading-percent">0%</span><span>已阅读</span></div></aside><div id="main" role="main" class="wrapper-content withtoc"><div class="container"><article class="posts paper-figures prose-reading"><div class="entry"><p class="source-links"><a href="../index.html">五条主线</a><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/技术与研究/研究方向_动作数据与跨本体迁移.md" target="_blank" rel="noopener noreferrer">仓库方向页</a><a href="article.md">Markdown</a></p><blockquote>
+<p>以人形机器人搬箱子为例，理解人体示范怎样成为机器人学习的参考。阅读时留意手碰到箱子的哪个位置、脚在何时承重，以及箱子最终沿什么路径移动。</p>
+</blockquote>
+<p>人把箱子从地上抱到桌面，机器人照着做却抓空了。即使手腕轨迹和示范非常接近，只要前臂短几厘米、掌面朝向偏一点，双手就可能夹不住箱子。如果双手已经贴紧，机器人仍可能在抬起时失去平衡。两次失败需要检查的环节不同。</p>
+<p>这条主线研究<strong>示范中的哪些信息值得保留，以及怎样验证它们能在另一种身体上实现</strong>。建议先用 GMR 读懂机器人参考轨迹，再用 HOI-Retarget 和 PPATO 分别检查几何接触与物理执行。有了这三个层次，再看视频恢复、动作生成和数据扩增的训练目标。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91_%E5%8A%A8%E4%BD%9C%E6%95%B0%E6%8D%AE%E4%B8%8E%E8%B7%A8%E6%9C%AC%E4%BD%93%E8%BF%81%E7%A7%BB.md">仓库方向总览</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/README.md">技术与研究总览</a></p>
+<p>本文选取十篇代表作，编号对应仓库导读。实验数字来自所链接版本的原论文，搬箱示例和练习是本文的分析与建议。</p>
+<h2 id="section-1">一、六条路线分别处理什么</h2>
+<table>
+<thead>
+<tr>
+<th>技术路线</th>
+<th>主要输入</th>
+<th>交给下游的结果</th>
+<th>先看哪篇</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="技术路线"><span>人体与交互运动恢复</span></td>
+<td data-label="主要输入"><span>视频、相机运动线索</span></td>
+<td data-label="交给下游的结果"><span>人体姿态、全局位移，交互任务还需物体轨迹与接触</span></td>
+<td data-label="先看哪篇"><span><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P075.md">GVHMR · P075</a></span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>条件动作生成</span></td>
+<td data-label="主要输入"><span>语音、文本等条件</span></td>
+<td data-label="交给下游的结果"><span>与条件相符的运动序列</span></td>
+<td data-label="先看哪篇"><span><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P369.md">ECHO-G · P369</a></span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>运动学与学习式重定向</span></td>
+<td data-label="主要输入"><span>人体动作、目标本体模型或配对数据</span></td>
+<td data-label="交给下游的结果"><span>机器人基座位姿与关节参考</span></td>
+<td data-label="先看哪篇"><span><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P077.md">GMR · P077</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P078.md">NMR · P078</a></span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>身体表面与接触迁移</span></td>
+<td data-label="主要输入"><span>人体表面、物体几何和交互关系</span></td>
+<td data-label="交给下游的结果"><span>兼顾身体姿态和接触位置的运动参考</span></td>
+<td data-label="先看哪篇"><span><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P214.md">UMR · P214</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P315.md">HOI-Retarget · P315</a></span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>可执行性与时间优化</span></td>
+<td data-label="主要输入"><span>初始参考、动力学环境、任务代价</span></td>
+<td data-label="交给下游的结果"><span>经过物理推演的身体与物体轨迹</span></td>
+<td data-label="先看哪篇"><span><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P123.md">DynaRetarget · P123</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P766.md">PPATO · P766</a></span></td>
+</tr>
+<tr>
+<td data-label="技术路线"><span>数据生成与扩增</span></td>
+<td data-label="主要输入"><span>示范、物体或场景条件、验证规则</span></td>
+<td data-label="交给下游的结果"><span>可用于训练的多样化示范</span></td>
+<td data-label="先看哪篇"><span><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P045.md">HumanoidMimicGen · P045</a></span></td>
+</tr>
+</tbody></table>
+<p>六条路线可以组合。手里已有高质量动捕时，可以直接从重定向开始。只有任务描述时，可以先生成参考。已有一条机器人遥操作示范时，也可以直接在新场景中重组操作片段。判断数据能否接入你的训练管线，先查每个时间步保存的是人体姿态、机器人实际状态，还是控制器收到的动作命令。</p>
+<h2 id="section-2">二、恢复与生成，先分清参考的来源</h2>
+<h3 id="section-3">GVHMR 怎样从移动相机中恢复人体运动</h3>
+<p>拍摄者跟着人走，画面里的身体可能几乎静止。单看每帧的相机坐标，容易把相机移动误算成人体移动。GVHMR 用重力方向和相机视线构造逐帧坐标系，先估计人体朝向、局部姿态和根节点速度，再在世界坐标中恢复运动。它还估计手、脚尖和脚跟处于静止状态的概率，利用这些信息修正全局位移，并通过逆运动学减轻脚滑。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P075.md">P075 导读</a> · <a href="https://arxiv.org/html/2409.06662v1">原文第 3 节与方法图</a></p>
+<p>读图时选一帧单脚支撑的动作，分别标出相机、骨盆和支撑脚。支撑脚在画面中移动，世界坐标中却可能保持不动。若把这段位移误读成脚滑，后续机器人参考会继承错误的支撑位置。对搬箱任务还要另行获取箱子的位姿和手物接触，才能判断手掌是否贴在正确表面。</p>
+<h3 id="section-4">ECHO-G 为什么直接在机器人空间生成动作</h3>
+<p>给定语音和带时间戳的文字，ECHO-G 需要决定什么时候抬手、在哪里停顿。它将声音节奏对齐到动作帧，把文字语义与词语出现的时刻一起送入生成模型。训练数据来自 BEAT2，经 GMR 映射到宇树 G1。推理时模型直接生成机器人参考，固定的 SONIC 跟踪器负责执行关节目标。这里可以看出重定向怎样从在线处理转移到训练数据制作阶段。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P369.md">P369 导读</a> · <a href="https://arxiv.org/html/2609.39575v1">原文第 III 节与图 5</a></p>
+<p>在留出说话人的 BEAT2 评测中，表 I 比较了直接生成和先生成身体动作再重定向的同类模型。手势分布距离 FGD 从 4.725 降至 2.278，越低越好。与此同时，脚底误差从 3 毫米增至 8 毫米。前者反映生成动作与参考分布的接近程度，后者关乎脚底几何。设计机器人讲解员时，两项应分别评价，真机的同步和稳定性还要看执行记录。<a href="https://arxiv.org/html/2609.39575v1">ECHO-G 表 I 与实机展示</a></p>
+<h2 id="section-5">三、GMR 与 NMR 怎样处理不同身体</h2>
+<h3 id="section-6">GMR 的五步求解</h3>
+<p>重定向的第一道难题是身体比例与关节定义。一个人的肩膀和机器人的肩部连杆即使同名，局部坐标轴和零位也可能不同。GMR 先选出骨盆、手、脚等对应部位，为位置和朝向设置权重，再校准静止姿态。这样可以避免求解器把固定的轴向差异当成需要逐帧追踪的动作。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P077.md">P077 导读</a> · <a href="https://arxiv.org/html/2510.02252v1">GMR 原文第 IV 节</a></p>
+<p>第三步把身体相对根节点的距离和根节点在世界中的平移分开缩放。假设机器人手臂较短、腿长接近示范者，手的位置可以向躯干收缩，但整个人向前走的距离仍要和脚步协调。把所有量一起按臂长缩放，就可能改变原有的步幅和落脚点。</p>
+<p>最后两步通过逆运动学（IK）求出能接近目标的关节配置。先重视各部位朝向和手脚位置，再加入所有对应部位的位置约束。上一帧的解用作下一帧初值，关节限位参与求解。输出包含浮动基座位姿及关节角序列。逐帧求解可以减少计算量，但仍可能遇到相邻帧切换到不同解的问题。<a href="https://arxiv.org/html/2510.02252v1">GMR 图 2 与式（2）至（5）</a></p>
+<p><strong>最值得读的是一个失败例子。</strong> 论文用同一套 BeyondMimic 配方，针对不同来源的参考分别训练跟踪策略。GMR 对应的 Dance 5 在 Isaac Sim 无随机化测试中成功率为 96%，换到 MuJoCo 与 ROS 的跨仿真测试后为 51%，两项各 100 次。作者在图 3 中定位了腰部角度突跳。这个例子提示，排查控制失败时应把出错时刻与原始参考的关节速度峰值对齐，再考虑调整奖励或重新训练。<a href="https://arxiv.org/html/2510.02252v1">GMR 表 I、图 3 及失败分析</a></p>
+<h3 id="section-7">NMR 把物理经验写进训练标签</h3>
+<p>NMR 先用 GMR 建立初始配对，剔除明显异常，再按运动特征聚类。每组动作训练一个强化学习跟踪专家，用专家在物理仿真中实际走出的轨迹作为机器人侧标签。时序网络先在运动学数据上预训练，再用这些配对样本微调。处理新动作时，可以直接从人体序列预测机器人参考。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P078.md">P078 导读</a> · <a href="https://arxiv.org/html/2603.22201v1">NMR 原文图 2、图 3 与结论</a></p>
+<table>
+<thead>
+<tr>
+<th>对比问题</th>
+<th>GMR</th>
+<th>NMR</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="对比问题"><span>形态差异放在哪里</span></td>
+<td data-label="GMR"><span>对应关系、姿态偏置和缩放参数</span></td>
+<td data-label="NMR"><span>配对轨迹和网络参数</span></td>
+</tr>
+<tr>
+<td data-label="对比问题"><span>怎样利用时间信息</span></td>
+<td data-label="GMR"><span>前一帧提供初值</span></td>
+<td data-label="NMR"><span>从一段动作的前后文学习时序关系</span></td>
+</tr>
+<tr>
+<td data-label="对比问题"><span>物理反馈何时进入</span></td>
+<td data-label="GMR"><span>主要在下游跟踪评价中出现</span></td>
+<td data-label="NMR"><span>构造训练标签时已使用仿真执行结果</span></td>
+</tr>
+<tr>
+<td data-label="对比问题"><span>换机器人要付出的成本</span></td>
+<td data-label="GMR"><span>配置对应关系与关节模型，重新验证</span></td>
+<td data-label="NMR"><span>为新本体准备配对数据并重新适配模型</span></td>
+</tr>
+</tbody></table>
+<p>如果只有少量动作且经常换本体，先用 GMR 检查配置和误差来源更容易。如果长期在同一平台上批量处理数据，NMR 值得重点看。它把成本前移到专家训练和数据构造，推理时也会继承专家在长尾动作上的偏差。读论文时把<strong>重定向网络、生成标签的专家、下游跟踪器</strong>画成三个模块，才能看清强化学习发生在哪一步。</p>
+<h2 id="section-8">四、从身体姿态到手物接触</h2>
+<h3 id="section-9">UMR 和 HOI-Retarget 的约束落在哪里</h3>
+<p>UMR 在标准姿态下学习人体和机器人外表面点云的密集对应，再把点绑定到各自的网格。动作变化时，优化器同时考虑对应点的位置、表面朝向和接触关系。比如坐下时，大腿与椅面的相对位置比膝关节角更能说明是否坐稳。这个表示也能处理脚与地面、手与物体及身体不同部位之间的接触。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P214.md">P214 导读</a> · <a href="https://arxiv.org/html/2609.02134v1">UMR 原文第 III 节与图 4</a></p>
+<p>HOI-Retarget 直接把已标注的接触点转到物体坐标系中。假设左手按在箱子左侧靠近上沿的位置，箱子旋转后，这个位置会随箱子一起转动。优化器用重叠时间窗同时调整手掌的位置与朝向、足部支撑、身体跟踪和平滑性。物体尺寸改变时，接触目标可以随物体几何一起调整。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P315.md">P315 导读</a> · <a href="https://arxiv.org/html/2609.34674v1">HOI-Retarget 原文第 III 节</a></p>
+<p>UMR 适合追问“两个不同身体上的哪块表面应当对应”。HOI-Retarget 更适合追问“这只手在什么时候应该碰到物体的哪一处”。前者依赖标准姿态与网格配准，后者依赖物体轨迹与接触标签。两种方法都能改善几何关系，实际承重还取决于摩擦、施力和身体平衡。</p>
+<h3 id="section-10">为什么应同时看姿态误差和接触误差</h3>
+<p>HOI-Retarget 表 III 在 OMOMO 上比较三种方法。为统一物体几何，实验关闭了物体缩放。4,421 段中有 3,997 段能被三种方法共同求解，其中 3,604 段包含手物接触。身体姿态误差在前一个子集统计，接触间隙在后一个子集统计。<a href="https://arxiv.org/html/2609.34674v1">原文表 III 与图 4</a></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th align="right">身体姿态偏差</th>
+<th align="right">接触点平均间隙</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="方法"><span>GMR</span></td>
+<td align="right" data-label="身体姿态偏差"><span>20.0°</span></td>
+<td align="right" data-label="接触点平均间隙"><span>36.8 cm</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span>OmniRetarget</span></td>
+<td align="right" data-label="身体姿态偏差"><span>25.0°</span></td>
+<td align="right" data-label="接触点平均间隙"><span>18.3 cm</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span>HOI-Retarget</span></td>
+<td align="right" data-label="身体姿态偏差"><span>21.0°</span></td>
+<td align="right" data-label="接触点平均间隙"><span>0.5 cm</span></td>
+</tr>
+</tbody></table>
+<p>如果只按身体姿态误差选方法，就会选中 GMR。换成搬箱任务，掌面能否碰到指定位置会直接影响任务可行性。再看表 IV，进入 PPO 仿真精化后，HOI-Retarget 参考的接触间隙为 8.6 厘米，OmniRetarget 为 9.6 厘米。这里的接触统计只覆盖 63 段，不能把 0.5 厘米与 8.6 厘米相减来估计同一批动作的执行损失。两张表共同说明，评估参考与评估执行需要各自的指标和样本范围。<a href="https://arxiv.org/html/2609.34674v1">原文表 IV</a></p>
+<h2 id="section-11">五、把参考放入物理仿真</h2>
+<h3 id="section-12">DynaRetarget 用后续失败修正早期动作</h3>
+<p>手在抬箱时脱开，原因可能出在更早的站位或俯身角度。DynaRetarget 用基于采样的轨迹优化（SBTO），从短前缀开始搜索控制序列，逐步延长优化范围。新一轮沿用前一轮的采样分布，并有机会修正先前的控制量。物理引擎同时推进机器人和物体，评价身体状态、物体位姿和接触结果。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P123.md">P123 导读</a> · <a href="https://arxiv.org/html/2602.06827v1">DynaRetarget 原文第 III 节</a></p>
+<p>表 III 在 285 段短于 9 秒的 OmniRetarget 动作上，要求物体全程平均位置误差小于 10 厘米、平均旋转误差小于 25 度。SBTO 通过率为 74.6%，短时域基线 SPIDER 为 37.9%。在成功轨迹上，前者每秒参考动作所需的仿真步数约为后者的 3.3 倍。阅读时把质量收益和离线计算成本一起记下来，尤其关注接触标签突变会给优化带来什么困难。<a href="https://arxiv.org/html/2602.06827v1">DynaRetarget 表 III</a></p>
+<h3 id="section-13">PPATO 让跟踪策略先处理平衡</h3>
+<p>PPATO 在每条候选轨迹的仿真中运行冻结的全身跟踪器。跟踪器读取实时身体状态并给出关节目标，优化器在这些目标附近搜索偏移量。肩肘允许更大的调整，腿和腰保留小范围修正。这样箱子引起身体倾斜时，跟踪器能在下一步补偿，搜索则集中于建立和保持接触。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P766.md">P766 导读</a> · <a href="https://arxiv.org/html/2612.41247v1">PPATO 原文第 4 节与算法 1</a></p>
+<p>两种方法的主要差异在于搜索基准与时间范围。DynaRetarget 逐步扩展到整段动作，适合追查早期决策对后续接触的影响。PPATO 每轮预看 1 秒，只执行最优方案的前 0.1 秒，再依据新状态重新搜索。其优势依赖已有跟踪器的能力，物体脱手后，短时搜索可能难以恢复。</p>
+<p><strong>看表 5 时要先确定拿哪条轨迹评分。</strong> 论文用三类参考各自训练一个覆盖八段搬箱动作的 PPO 策略，单个训练种子，每段评估 1,024 回合。成功要求全程不中途终止，且每步物体位置和朝向误差分别在 25 厘米、0.8 弧度以内。<a href="https://arxiv.org/html/2612.41247v1">PPATO 表 5 和第 5.5 节</a></p>
+<table>
+<thead>
+<tr>
+<th>训练参考</th>
+<th align="right">按各自训练参考评分</th>
+<th align="right">按原始运动学参考统一评分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="训练参考"><span>原始运动学参考</span></td>
+<td align="right" data-label="按各自训练参考评分"><span>55.2%</span></td>
+<td align="right" data-label="按原始运动学参考统一评分"><span>55.2%</span></td>
+</tr>
+<tr>
+<td data-label="训练参考"><span>DynaRetarget</span></td>
+<td align="right" data-label="按各自训练参考评分"><span>81.2%</span></td>
+<td align="right" data-label="按原始运动学参考统一评分"><span>65.9%</span></td>
+</tr>
+<tr>
+<td data-label="训练参考"><span>PPATO</span></td>
+<td align="right" data-label="按各自训练参考评分"><span>89.1%</span></td>
+<td align="right" data-label="按原始运动学参考统一评分"><span>86.3%</span></td>
+</tr>
+</tbody></table>
+<p>第一组成功率衡量策略能否跟上修订后的目标，第二组检查它是否仍完成原先的搬运意图。DynaRetarget 的两组相差 15.3 个百分点，值得回看轨迹修订时物体路径改变了多少。这里比较的是特定仿真任务中的训练数据效果，跨物体和真机泛化需要另外验证。</p>
+<h2 id="section-14">六、扩充示范时，怎样判断新增数据有用</h2>
+<h3 id="section-15">HumanoidMimicGen 重用局部技能，重新规划移动</h3>
+<p>一条遥操作示范中，双手抓箱和抬箱的局部运动往往可以复用，起点变化后走到箱子旁边的路线却要重新规划。HumanoidMimicGen 将示范拆成相对物体的双臂技能片段，标注先后关系和协同约束。新场景先求可达站位，再规划移动和手臂过渡，最后执行并筛选成功轨迹。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P045.md">P045 导读</a> · <a href="https://arxiv.org/html/2605.27724v1">原文图 2 与第 6 节</a></p>
+<p>论文的九项仿真任务各从一条示范生成 1,000 条成功轨迹。真机部分另有四项任务，图 5 中只用真实示范训练的平均得分是 0.51，加入仿真数据共同训练后为 0.71。对数据工程而言，值得继续检查的是生成了多少次才留下这些成功轨迹，失败布局又有哪些。只统计留存数量，会看不到训练集对困难场景的覆盖程度。<a href="https://arxiv.org/html/2605.27724v1">HumanoidMimicGen 第 6.4 节与图 5</a></p>
+<h3 id="section-16">Ego2X 把人手接触转到不同末端执行器</h3>
+<p>同一段人手拿面包的视频，可以用灵巧手复现多指接触，也可以让平行夹爪寻找对向夹持点。Ego2X 用物体局部表面锚点、法向和接触阶段记录交互，再按末端结构求解动作。这个思路也适合轮臂机器人，因为夹爪如何接触物体可以与底盘如何到达操作位分别设计。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P588.md">P588 导读</a> · <a href="https://arxiv.org/html/2611.24138v2">Ego2X 原文第 3 节</a></p>
+<p>表 7 在 RoboTwin 2.0 面包入篮任务的 200 个配对场景中，零样本 X-VLA 成功率为 40.5%。用 55 条未筛选示范后训练得到 41.0%，改用 55 条通过物理验证且按布局加权选取的示范得到 67.0%。两组数量相同，但筛选和布局选择同时发生了变化，因而无法单独估计物理验证的贡献。这个对照适合用来设计数据质量实验。<a href="https://arxiv.org/html/2611.24138v2">Ego2X 表 7</a></p>
+<h2 id="section-17">七、推荐阅读顺序与练习</h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>重点阅读</th>
+<th>读完留下什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="顺序"><span>1</span></td>
+<td data-label="重点阅读"><span>GMR 图 2、表 I、图 3</span></td>
+<td data-label="读完留下什么"><span>画出人体关键部位到机器人关节参考的转换，标记一次腰部突跳如何影响跟踪。</span></td>
+</tr>
+<tr>
+<td data-label="顺序"><span>2</span></td>
+<td data-label="重点阅读"><span>HOI-Retarget 表 III、IV，UMR 图 4</span></td>
+<td data-label="读完留下什么"><span>在箱子上画两个接触点，说明身体表面对应和物体局部锚点各保留了什么。</span></td>
+</tr>
+<tr>
+<td data-label="顺序"><span>3</span></td>
+<td data-label="重点阅读"><span>DynaRetarget 表 III，PPATO 算法 1、表 5</span></td>
+<td data-label="读完留下什么"><span>画出两种搜索的时间窗，比较参考精化成功和下游策略成功的判据。</span></td>
+</tr>
+<tr>
+<td data-label="顺序"><span>4</span></td>
+<td data-label="重点阅读"><span>NMR 图 2、图 3，回看 GMR</span></td>
+<td data-label="读完留下什么"><span>写清专家实际执行轨迹如何成为网络标签，并列出换本体时需要重做的环节。</span></td>
+</tr>
+<tr>
+<td data-label="顺序"><span>5</span></td>
+<td data-label="重点阅读"><span>GVHMR 方法图、ECHO-G 表 I</span></td>
+<td data-label="读完留下什么"><span>分别追踪从视频恢复动作和从语音生成动作的输入、训练数据与最终输出。</span></td>
+</tr>
+<tr>
+<td data-label="顺序"><span>6</span></td>
+<td data-label="重点阅读"><span>HumanoidMimicGen 图 5、Ego2X 表 7</span></td>
+<td data-label="读完留下什么"><span>给示范数据表加上来源、尝试次数、筛选规则、布局覆盖和下游成功率。</span></td>
+</tr>
+</tbody></table>
+<p><strong>动手时从一段已有动作开始。</strong> GMR 官方项目给出了从 GVHMR 预测结果到机器人动作的转换入口 <code>scripts/gvhmr_to_robot.py</code>，也提供了将参考文件转换为 BeyondMimic 所需 CSV 的脚本。先核对根节点坐标、关节顺序、旋转表示与采样频率，再用同一段参考分别检查静态姿态和连续回放。<a href="https://github.com/YanjieZe/GMR">GMR 项目说明</a> · <a href="https://github.com/YanjieZe/GMR/blob/master/scripts/gvhmr_to_robot.py">转换脚本</a></p>
+<p><strong>建议做一个仿真对照。</strong> 固定机器人、箱子质量、摩擦系数、初始姿态与跟踪器，分别测试原始运动学参考和加入物体接触条件的参考。记录双手首次接触时刻、支撑脚滑动距离、关节速度峰值、物体路径误差与是否完成搬运。如果接触位置改善而箱子仍滑落，就再检查手物相对速度、法向力和摩擦条件。这里是待验证的实验设计。</p>
+<p>迁移到轮臂时，保留物体局部接触目标，把双足支撑检查替换为底盘可达性、轮地约束和移动中的机械臂工作空间。可以先比较固定底盘与允许底盘调整两种设置，观察同一抓取目标下，底盘位移能否降低机械臂接近关节限位的程度。这样能把人形文献中的接触迁移方法用于轮臂移动操作。</p>
+<nav aria-label="系列阅读" class="review-series"><a href="../index.html">五条主线</a><a href="../whole-body-control/index.html">运动控制与全身行为 →</a></nav></div></article></div></div></div><div class="wrapper-footer-mobile"><footer class="footer"><div class="site-footer"><div class="site-footer-brand"><a class="site-footer-name" href="../../index.html">具身札记</a><p>AI 与机器人研究笔记。记录方法、证据与待验证的问题。</p></div><nav class="site-footer-col" aria-label="网站导航"><p class="site-footer-heading">浏览</p><a href="../../research/index.html">论文精读</a><a href="../index.html">专题综述</a><a href="../../about/index.html">关于</a></nav><nav class="site-footer-col" aria-label="联系"><p class="site-footer-heading">联系</p><a href="https://github.com/lqecho" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><div class="site-footer-meta"><span>© 2026 lqecho</span><span>Design adapted from <a href="https://tingdeliu.github.io/" target="_blank" rel="noopener noreferrer">Tingde Liu</a></span><a href="../../assets/notes/LICENSE-TingdeLiu.txt">MIT License</a></div></div></footer></div><dialog class="article-lightbox" id="article-lightbox" aria-label="原图预览"><button class="article-lightbox-close" type="button" aria-label="关闭预览">×</button><figure><img src="" alt=""><figcaption></figcaption></figure></dialog><script src="../../assets/notes/article-ui.js" defer></script></body></html>

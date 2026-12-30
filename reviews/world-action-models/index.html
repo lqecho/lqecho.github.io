@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-CN" class="article-document"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从预测下一帧到生成动作块，哪些计算可以留在训练阶段，哪些需要在执行时完成？ 代表论文包括 Diffusion Policy、π0、Fast-WAM、MotionWAM。"><meta name="color-scheme" content="light dark"><meta name="site-release" content="humanoid-motion-reviews-20261230"><title>世界模型与通用动作策略 – 具身札记</title><link rel="stylesheet" href="../../assets/notes/style.css"><link rel="stylesheet" href="../../assets/notes/adaptations.css"><script src="../../assets/notes/theme.js"></script><script src="../../assets/notes/site-nav.js" defer></script><style>
+  .article-page .entry .review-series {display:flex;flex-wrap:wrap;gap:12px 22px;justify-content:space-between;border-top:1px solid var(--rule);padding:22px 0;margin:42px 0 0;font-size:15px}
+  .article-page .entry .review-equation {text-align:center;font-family:Georgia,serif;font-style:italic;font-size:1.25em}
+  .article-page .entry .review-equation sub {font-style:normal;font-size:.7em}
+  .article-page .entry .article-table-fit td,.article-page .entry .article-table-fit th {text-align:left;vertical-align:top}
+  @media(max-width:680px){
+    .article-page .entry .article-table-fit table,.article-page .entry .article-table-fit tbody,.article-page .entry .article-table-fit tr {display:block}
+    .article-page .entry .article-table-fit thead {position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+    .article-page .entry .article-table-fit tr {padding:12px 0;border-top:1px solid var(--rule)}
+    .article-page .entry .article-table-fit tr:first-child {border-top:0}
+    .article-page .entry .article-table-fit td {display:grid;grid-template-columns:minmax(5em,28%) minmax(0,1fr);gap:12px;border:0;padding:5px 12px}
+    .article-page .entry .article-table-fit td::before {content:attr(data-label);color:var(--muted);font-size:.92em}
+    .article-page .entry .article-table-fit td>span {min-width:0}
+  }
+</style></head><body class="no-sidebar article-page has-article-toc"><a class="article-skip-link" href="#main">跳至正文</a><header class="article-masthead"><a class="article-brand" href="../../index.html" aria-label="具身札记首页" title="具身札记"><svg class="site-mark" data-icon="literature-stack" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 33H7V7h23v3M14 38h-2V12h23v3"/><path d="M18 17h23v25H18zM23 24h13M23 29h13M23 34h8"/></g><path class="site-mark-bookmark" d="M18 17h5v7l-2.5-2-2.5 2Z"/></svg></a><nav aria-label="网站导航"><a href="../../index.html" data-shortcut="h" aria-keyshortcuts="H"><span class="nav-key" aria-hidden="true">[H]</span>首页</a><a href="../../research/index.html" data-shortcut="r" aria-keyshortcuts="R"><span class="nav-key" aria-hidden="true">[R]</span>论文</a><a href="../index.html" data-shortcut="s" aria-keyshortcuts="S" aria-current="page"><span class="nav-key" aria-hidden="true">[S]</span>综述</a><a href="../../about/index.html" data-shortcut="a" aria-keyshortcuts="A"><span class="nav-key" aria-hidden="true">[A]</span>关于</a></nav><div class="article-header-actions"><button class="theme-toggle" type="button" data-theme-toggle data-lang="zh-CN" aria-label="切换明暗主题"><svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 14a8.7 8.7 0 0 1-10.5-10.5A8.7 8.7 0 1 0 20.5 14Z"/></svg><span data-theme-label>主题</span></button></div></header><div class="article-hero-shell"><header class="article-hero"><div class="article-hero-category"><span aria-hidden="true">[ S ]</span>专题综述 / 模型与基础</div><h1>世界模型与通用动作策略</h1><p class="article-deck">从预测下一帧到生成动作块，哪些计算可以留在训练阶段，哪些需要在执行时完成？</p><dl class="article-facts"><div><dt>作者</dt><dd>lqecho</dd></div><div><dt>更新日期</dt><dd><time datetime="2026-12-30">2026-12-30</time></dd></div><div><dt>预计阅读</dt><dd data-reading-time>—</dd></div></dl><div class="article-hero-bottom"><ul class="article-topics" aria-label="主题"><li><a href="../../research/index.html#shared">世界模型</a></li><li><a href="../../research/index.html#shared">VLA</a></li><li><a href="../../research/index.html#shared">WAM</a></li></ul></div></header></div><div class="article-progress" aria-hidden="true"><span class="article-progress-bar"></span></div><button class="article-toc-trigger" type="button" aria-label="打开目录" aria-controls="article-toc" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4V6Zm4 0h12v2H8V6ZM4 11h2v2H4v-2Zm4 0h12v2H8v-2ZM4 16h2v2H4v-2Zm4 0h12v2H8v-2Z"/></svg><span>目录</span></button><button class="article-toc-overlay" type="button" aria-label="关闭目录" tabindex="-1"></button><div class="article-reading-shell"><aside class="article-toc" id="article-toc" aria-label="文章导航" aria-hidden="true"><div class="article-toc-nav"><nav aria-label="网站导航"><a href="../../index.html">首页</a><a href="../../research/index.html">论文</a><a href="../../reviews/index.html">综述</a></nav><button class="article-toc-close" type="button" aria-label="关闭目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.7 5.3 12 12-1.4 1.4-12-12 1.4-1.4Zm10.6 0 1.4 1.4-12 12-1.4-1.4 12-12Z"/></svg></button></div><div class="article-toc-heading"><span>目录</span><span class="article-toc-depth">本文导航</span></div><nav class="article-toc-scroll" aria-label="本文目录"><ul class="article-toc-list" id="article-toc-list"><li class="toc-level-2"><a class="article-toc-link" href="#section-1">五条路线分别学什么</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-2">从像素到潜在状态，预测发生在哪里</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-3">PlaNet 把预测用于每次决策</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-4">Dreamer 把预测用于训练策略</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-5">预测画面和预测特征有什么区别</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-6">V-JEPA 2-AC 用目标图片评价候选动作</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-7">从模仿动作到听懂指令</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-8">Diffusion Policy 解决一件事有多种做法的问题</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-9">RT-2 和 π0 的区别在动作表示</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-10">WAM 的三条推理路径与一个人形实例</a><ul><li class="toc-level-3"><a class="article-toc-link" href="#section-11">用 Fast-WAM 的消融拆开训练收益和推理收益</a></li><li class="toc-level-3"><a class="article-toc-link" href="#section-12">MotionWAM 怎样接入人形机器人的小脑</a></li></ul></li><li class="toc-level-2"><a class="article-toc-link" href="#section-13">推荐阅读顺序</a></li><li class="toc-level-2"><a class="article-toc-link" href="#section-14">一个可以继续做的研究问题</a></li></ul></nav><div class="article-reading-status"><div class="article-reading-meter" aria-hidden="true"><span></span></div><span class="article-reading-percent">0%</span><span>已阅读</span></div></aside><div id="main" role="main" class="wrapper-content withtoc"><div class="container"><article class="posts paper-figures prose-reading"><div class="entry"><p class="source-links"><a href="../index.html">五条主线</a><a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/技术与研究/研究方向_世界模型与通用动作策略.md" target="_blank" rel="noopener noreferrer">仓库方向页</a><a href="article.md">Markdown</a></p><p>把杯子放到托盘上，机器人可以先想象几种移动方式各会带来什么结果，也可以根据示范直接预测下一段动作。还有一种做法是在训练时同时学习动作和未来画面，部署时只生成动作。三种系统都能完成同一项任务，计算发生的时间、需要的数据和出错后的修正方式却不同。</p>
+<p>读这条主线时，建议一直追踪三个量。<strong>动作是谁提出的，未来由谁预测，机器人执行到哪一步会重新看一眼？</strong> 这能把世界模型、视觉语言动作模型（VLA）和世界动作模型（WAM）放到一张图里。仓库将这条主线分为五条技术路线，下面以其中十项工作为例。文中数值引用原论文实验，阅读顺序与迁移分析是我的判断。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E7%A0%94%E7%A9%B6%E6%96%B9%E5%90%91_%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%80%9A%E7%94%A8%E5%8A%A8%E4%BD%9C%E7%AD%96%E7%95%A5.md">仓库方向页</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E4%B8%93%E9%A2%98_%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8BVLA%E4%B8%8EWAM.md">训练及执行专题</a></p>
+<h2 id="section-1">五条路线分别学什么</h2>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>训练时学的关系</th>
+<th>部署时如何得到动作</th>
+<th>先看哪篇</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="路线"><span>状态潜空间世界模型</span></td>
+<td data-label="训练时学的关系"><span>观测历史、动作与下一状态、奖励的关系</span></td>
+<td data-label="部署时如何得到动作"><span>在线搜索，或用想象轨迹训练好的策略选动作</span></td>
+<td data-label="先看哪篇"><span><a href="https://arxiv.org/abs/1811.04551">PlaNet</a> 与 <a href="https://arxiv.org/abs/1912.01603">Dreamer</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>动作条件视觉未来</span></td>
+<td data-label="训练时学的关系"><span>指定动作后，图像或视觉特征怎样变</span></td>
+<td data-label="部署时如何得到动作"><span>预测候选动作的结果，再按目标筛选</span></td>
+<td data-label="先看哪篇"><span><a href="https://arxiv.org/html/2506.09985v1">V-JEPA 2-AC</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>视觉模仿与动作生成</span></td>
+<td data-label="训练时学的关系"><span>观测条件下，示范者做了哪段动作</span></td>
+<td data-label="部署时如何得到动作"><span>生成连续动作块，执行一段后再预测</span></td>
+<td data-label="先看哪篇"><span><a href="https://arxiv.org/abs/2303.04137">Diffusion Policy</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>视觉语言动作模型</span></td>
+<td data-label="训练时学的关系"><span>视觉、语言指令与动作之间的关系</span></td>
+<td data-label="部署时如何得到动作"><span>生成动作符号或连续轨迹</span></td>
+<td data-label="先看哪篇"><span><a href="https://arxiv.org/abs/2307.15818">RT-2</a> 与 <a href="https://arxiv.org/abs/2410.24164">π0</a></span></td>
+</tr>
+<tr>
+<td data-label="路线"><span>未来监督的世界动作模型</span></td>
+<td data-label="训练时学的关系"><span>未来观测与动作如何共同变化</span></td>
+<td data-label="部署时如何得到动作"><span>先生成未来、联合生成，或直接解码动作</span></td>
+<td data-label="先看哪篇"><span><a href="https://arxiv.org/abs/2602.15922">DreamZero</a> 与 <a href="https://arxiv.org/html/2603.16666v2">Fast-WAM</a></span></td>
+</tr>
+</tbody></table>
+<p>这五条路线有交集。VLA 强调指令和视觉怎样转成动作，WAM 强调未来状态怎样参与动作学习。一个系统可以同时满足这两个描述。<strong>判断部署成本时，先看动作输出依赖哪些中间结果。</strong> 一张训练架构图里画出的分支，可能只用于计算损失。</p>
+<h2 id="section-2">从像素到潜在状态，预测发生在哪里</h2>
+<h3 id="section-3">PlaNet 把预测用于每次决策</h3>
+<p>一张图里能看到杯子的位置，却很难看出它正在滑动还是已经停住。PlaNet 用循环状态空间模型把过去的观测与动作压缩为潜在状态。确定性部分保留历史信息，随机部分表达当前观测仍有的不确定性。它还通过多步预测训练模型，减少只学好相邻两帧、往后推几步就偏离的问题。</p>
+<p>真正执行时，规划器采样多条候选动作序列，让模型预测各自的累计奖励。交叉熵法（CEM）保留表现好的候选，用它们更新采样分布，再搜索一轮。机器人执行选中序列的第一步，重新观察再规划。读原文时，可以把计算量近似理解为候选数、搜索轮数和预测长度的乘积。这个估算描述推演步数，实际耗时还要看并行程度。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P063.md">P063</a> · <a href="https://arxiv.org/abs/1811.04551">PlaNet 原文</a></p>
+<h3 id="section-4">Dreamer 把预测用于训练策略</h3>
+<p>Dreamer 从真实交互记录中学习世界模型，再在潜空间里让策略连续尝试动作。价值函数估计后续回报，策略利用想象轨迹中的梯度学习如何选动作。部署时，系统仍要从新观测更新当前状态，动作由已经训练好的策略给出。读论文时把模型学习、想象训练和真实交互画成三段，就能看到节省了哪部分在线搜索。</p>
+<p>两种方法的共同风险是模型误差。PlaNet 可能选中一条在模型里回报高、实际却碰不到杯子的轨迹。Dreamer 的策略也可能在训练中反复利用模型的错误预测。两篇工作适合建立方法基础，实验主要围绕视觉控制任务。要研究真机接触，还需要观察真实轨迹和预测轨迹从何时开始分叉。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P064.md">P064</a> · <a href="https://arxiv.org/abs/1912.01603">Dreamer 原文</a></p>
+<h2 id="section-5">预测画面和预测特征有什么区别</h2>
+<h3 id="section-6">V-JEPA 2-AC 用目标图片评价候选动作</h3>
+<p>V-JEPA 2 先从大规模视频学习表征，训练目标是预测被遮住部分的特征。机器人版本 V-JEPA 2-AC 再加入动作条件，用 DROID 数据学习动作会怎样改变特征。前一阶段让模型积累视觉经验，后一阶段把末端控制量与画面变化联系起来。作者报告后训练使用的机器人视频少于 62 小时，预训练视频规模超过 100 万小时。读数据效率时要同时记下这两笔投入。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P067.md">P067</a> · <a href="https://arxiv.org/abs/2506.09985">V-JEPA 2 原文</a></p>
+<p>在图像目标任务里，规划器给出候选动作，预测器推演到指定时刻，再计算预测特征与目标图特征之间的 L1 距离。距离小的候选更受青睐。论文图 7 展示了这条链，公式 5 给出优化目标。这里的目标来自一张图片，和 PlaNet 预测累计奖励有明显区别。杯子遮住夹爪时，图像相似度能否反映夹爪是否真的夹紧，值得结合失败案例检查。<a href="https://arxiv.org/html/2506.09985v1">原文图 7 与第 4 节</a></p>
+<p><strong>表 3 提供了一次很具体的算力比较。</strong> 在第二个实验室、单张 RTX 4090、预测长度为 1、10 轮优化的条件下，V-JEPA 2-AC 每轮采样 800 个候选，单步规划约 16 秒。Cosmos 每轮采样 80 个候选，单步约 4 分钟。两者采样预算不同，这组数字描述的是两套规划配置的整体代价。论文还记录了单目机位对动作坐标推断的影响。对移动机器人来说，换视角后重新建立动作与图像的对应关系是一个直接的研究问题。<a href="https://arxiv.org/html/2506.09985v1">原文表 3 与局限</a></p>
+<h2 id="section-7">从模仿动作到听懂指令</h2>
+<h3 id="section-8">Diffusion Policy 解决一件事有多种做法的问题</h3>
+<p>假设桌面中央有障碍，示范者有时从左绕，有时从右绕。直接回归平均轨迹可能把手送到障碍正中。Diffusion Policy 从噪声出发，根据图像和本体状态逐步生成一段连续动作，可以表达这些不同的选择。这里迭代去噪的对象是动作序列。</p>
+<p>读第 3 节时重点区分三个窗口。观测窗口决定模型能看到多长历史，预测窗口决定一次生成多长的动作，执行窗口决定用掉多少动作后重新观察。预测长、执行短可以兼顾运动连贯性和反馈速度，但会增加重算次数。读到机器人运行频率时，需要先确认它对应哪一个窗口。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P050.md">P050</a> · <a href="https://arxiv.org/html/2303.04137v1">Diffusion Policy 原文</a></p>
+<h3 id="section-9">RT-2 和 π0 的区别在动作表示</h3>
+<p>RT-2 将机器人控制量离散化后写成模型能输出的符号，与视觉问答等任务共同微调。比如用户说把杯子放在写有某个数字的区域，视觉语言预训练可能帮助机器人识别目标。精读时要把语义识别、空间定位、抓取执行各自的失败记录分开。论文中出现的新物体和新指令测试，可以用来检查语义迁移究竟覆盖到哪一步。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P054.md">P054</a> · <a href="https://arxiv.org/abs/2307.15818">RT-2 原文</a></p>
+<p>π0 让视觉语言主干处理图像和指令，动作专家用流匹配学习将噪声变换成连续动作块。和扩散策略一样，它能表示多种动作方案。读原文公式时，可以把流匹配理解为学习一个随时间变化的方向场，沿这个方向逐步把噪声变成动作。论文采用 50 步的预测块，部分灵巧任务的动作频率最高为 50 Hz。假设整块都以这个频率执行，覆盖约 1 秒，实际重新推理间隔还取决于执行前缀和调度方式。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P058.md">P058</a> · <a href="https://arxiv.org/html/2410.24164v1">π0 原文</a></p>
+<p>对轮臂机器人，比较这两篇时可以追问同一条指令怎样转换成底盘速度、手臂目标和夹爪状态。把各通道的坐标系、单位、采样频率和是否含历史状态写出来，才能判断策略能否协调底盘移动与手部接触。</p>
+<h2 id="section-10">WAM 的三条推理路径与一个人形实例</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>未来信息如何进入动作</th>
+<th>最值得检查的环节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="方法"><span><a href="https://arxiv.org/abs/2302.00111">UniPi</a></span></td>
+<td data-label="未来信息如何进入动作"><span>根据文字和起始画面生成视频，再从相邻画面反推控制量</span></td>
+<td data-label="最值得检查的环节"><span>视觉计划可行时，逆动力学是否能恢复对应的动作</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span><a href="https://arxiv.org/html/2602.15922v1">DreamZero</a></span></td>
+<td data-label="未来信息如何进入动作"><span>在同一时间窗联合生成视频与动作，新观测更新历史缓存</span></td>
+<td data-label="最值得检查的环节"><span>预测与执行异步时，模型何时获得实际结果</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span><a href="https://arxiv.org/html/2603.16666v2">Fast-WAM</a></span></td>
+<td data-label="未来信息如何进入动作"><span>训练时同时学习视频和动作，部署时只用当前观察生成动作</span></td>
+<td data-label="最值得检查的环节"><span>去掉视频监督与跳过未来生成分别造成什么变化</span></td>
+</tr>
+<tr>
+<td data-label="方法"><span><a href="https://arxiv.org/html/2606.09215v1">MotionWAM</a></span></td>
+<td data-label="未来信息如何进入动作"><span>视频网络单次前向提供中间特征，运动网络据此生成身体运动码与手部命令</span></td>
+<td data-label="最值得检查的环节"><span>上层生成速度、下层控制频率和接触反馈如何衔接</span></td>
+</tr>
+</tbody></table>
+<p>UniPi 把视频当作任务计划。视频里看到夹爪接近杯子，仍要恢复具体的移动方向、速度和开合量，才能把计划交给机器人。DreamZero 在联合生成中允许视频和动作互相提供信息。执行时用新拍到的画面替换相应的预测历史，有助于限制预测误差跨动作块积累。作者报告约 7 Hz 的动作块生成频率，读图时要沿着缓存更新找到真正进入下一轮的观测。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P316.md">P316</a> · <a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P113.md">P113</a> · <a href="https://arxiv.org/html/2602.15922v1">DreamZero 第 3 节</a></p>
+<h3 id="section-11">用 Fast-WAM 的消融拆开训练收益和推理收益</h3>
+<p>Fast-WAM 的注意力设计限制动作分支读取未来视频，训练时的视频损失仍然能更新共享表征。作者同时训练了联合生成、先生成再解码、直接生成动作以及取消视频共训练的版本。对照表 1 和表 2，能看见不同任务里两类改动的影响。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P198.md">P198</a> · <a href="https://arxiv.org/html/2603.16666v2">Fast-WAM 原文第 3.3、4.2、4.3 节</a></p>
+<table>
+<thead>
+<tr>
+<th>仿真基准</th>
+<th>联合生成</th>
+<th>先预测再解码</th>
+<th>直接生成动作，保留视频训练</th>
+<th>取消视频共训练</th>
+</tr>
+</thead>
+<tbody><tr>
+<td data-label="仿真基准"><span>LIBERO 平均成功率</span></td>
+<td data-label="联合生成"><span>98.5%</span></td>
+<td data-label="先预测再解码"><span>98.0%</span></td>
+<td data-label="直接生成动作，保留视频训练"><span>97.6%</span></td>
+<td data-label="取消视频共训练"><span>93.5%</span></td>
+</tr>
+<tr>
+<td data-label="仿真基准"><span>RoboTwin 2.0 平均成功率</span></td>
+<td data-label="联合生成"><span>90.6%</span></td>
+<td data-label="先预测再解码"><span>91.3%</span></td>
+<td data-label="直接生成动作，保留视频训练"><span>91.8%</span></td>
+<td data-label="取消视频共训练"><span>83.8%</span></td>
+</tr>
+</tbody></table>
+<p>LIBERO 覆盖 40 个任务，评测共 2,000 次。保留视频训练的三种方案相差最多 0.9 个百分点，直接生成动作的版本去掉视频共训练后下降 4.1 个百分点。RoboTwin 上对应的下降为 8.0 个百分点。<strong>在这两组实验里，训练期是否保留视频监督的影响更大。</strong> 真机部分是 Galaxea R1 Lite 折毛巾，比较的是任务成功和完成时间。要判断预测在快速接触或复杂地形上的作用，需要另看相应任务的证据。<a href="https://arxiv.org/html/2603.16666v2">论文表 1、表 2 与真机实验</a></p>
+<h3 id="section-12">MotionWAM 怎样接入人形机器人的小脑</h3>
+<p>以脚踩踏板、手同时扶住推车为例，机器人需要决定脚什么时候落下、躯干怎样调整、手何时用力。MotionWAM 读取第一视角图像、指令和本体状态。视频网络在高噪声时刻做一次前向计算，运动网络读取中间特征，再通过流匹配生成动作。身体运动码交给 SONIC 解码，夹爪或灵巧手另有连续控制通道。这里的“一次前向”专指视频网络。</p>
+<p>原文图 4 的九项 G1 真机任务每项测试 20 次。各方法使用同一阶段的示范和 SONIC 接口，作者报告 MotionWAM 平均成功率 76.1%，最强对照 GR00T-N1.7 为 43.9%。表 2 的训练消融只覆盖五项任务，完整模型在这个子集为 70.0%。这两组均值的任务范围不同。表 3 在单张 A100 上测得 4.9 Hz，指生成整块动作的频率。想看身体怎样在两次生成之间保持平衡，可回读第二条主线的 SONIC。<a href="https://github.com/RealXiaoze/humanoid-motion-intelligence/blob/main/%E6%8A%80%E6%9C%AF%E4%B8%8E%E7%A0%94%E7%A9%B6/%E8%AE%BA%E6%96%87%E9%80%90%E7%AF%87%E8%A7%A3%E8%AF%BB/P081.md">P081</a> · <a href="https://arxiv.org/html/2606.09215v1">MotionWAM 第 4 节</a> · <a href="https://arxiv.org/html/2511.07820v4">SONIC 原文</a></p>
+<h2 id="section-13">推荐阅读顺序</h2>
+<ol>
+<li><strong>先读 Diffusion Policy 的动作窗口和 π0 的动作专家。</strong> 画出观测、生成、执行、再观测的时间轴，标出三个窗口的长度。补读 RT-2，比较离散符号与连续动作头怎样处理同一条指令。<a href="https://arxiv.org/html/2303.04137v1">Diffusion Policy</a> · <a href="https://arxiv.org/html/2410.24164v1">π0</a> · <a href="https://arxiv.org/abs/2307.15818">RT-2</a></li>
+<li><strong>对读 PlaNet 和 Dreamer。</strong> 给两个系统画出相同的观测与状态更新，再分别填入在线搜索和想象训练。追踪一次奖励信号怎样改变下一次动作。<a href="https://arxiv.org/abs/1811.04551">PlaNet</a> · <a href="https://arxiv.org/abs/1912.01603">Dreamer</a></li>
+<li><strong>读 V-JEPA 2 的图 7、表 3 和相机局限。</strong> 写出候选动作、目标图、预测特征、距离函数各自的作用。再换一个相机角度，思考哪个量最容易失真。<a href="https://arxiv.org/html/2506.09985v1">V-JEPA 2</a></li>
+<li><strong>把 UniPi、DreamZero 和 Fast-WAM 放在一起。</strong> 先画执行时的计算路径，再用 Fast-WAM 表 1、表 2 检查视频监督和未来生成的不同贡献。<a href="https://arxiv.org/abs/2302.00111">UniPi</a> · <a href="https://arxiv.org/html/2602.15922v1">DreamZero</a> · <a href="https://arxiv.org/html/2603.16666v2">Fast-WAM</a></li>
+<li><strong>最后读 MotionWAM 的图 3、图 4 和表 3。</strong> 把身体运动码、手部动作、关节目标各画成一条信号线。对人形和轮臂分别标出哪些通道需要低层实时反馈。<a href="https://arxiv.org/html/2606.09215v1">MotionWAM</a></li>
+</ol>
+<h2 id="section-14">一个可以继续做的研究问题</h2>
+<p><strong>当机器人已经开始执行动作块，环境发生变化时，应该继续执行、缩短动作块，还是立刻重算？</strong> 以轮臂搬运为例，固定模型、任务、相机和底盘速度，先对比两种执行窗口长度，再在仿真中改变目标物的位置。记录首次发现变化的时间、下一次发出修正命令的时间、物体最终到位率和额外推理次数。这个设计用于检验反馈频率和计算成本之间的关系，属于后续实验设想。</p>
+<p>延伸阅读 OneFlow 和 CoRe-WAM 时，可用这条时间轴区分两个研究问题。OneFlow 研究怎样把不同去噪阶段分摊到连续重规划中，CoRe-WAM 研究怎样蒸馏顺序式世界动作模型。两篇采用不同模型和计时口径，建议各自对照原文基线，再比较相同任务上的闭环表现。<a href="https://arxiv.org/abs/2612.37079">OneFlow</a> · <a href="https://arxiv.org/abs/2612.36925">CoRe-WAM</a></p>
+<nav aria-label="系列阅读" class="review-series"><a href="../loco-manipulation/index.html">← 物体交互与全身操作</a><a href="../index.html">五条主线</a><a href="../long-horizon-agents/index.html">任务规划与长程自主执行 →</a></nav></div></article></div></div></div><div class="wrapper-footer-mobile"><footer class="footer"><div class="site-footer"><div class="site-footer-brand"><a class="site-footer-name" href="../../index.html">具身札记</a><p>AI 与机器人研究笔记。记录方法、证据与待验证的问题。</p></div><nav class="site-footer-col" aria-label="网站导航"><p class="site-footer-heading">浏览</p><a href="../../research/index.html">论文精读</a><a href="../index.html">专题综述</a><a href="../../about/index.html">关于</a></nav><nav class="site-footer-col" aria-label="联系"><p class="site-footer-heading">联系</p><a href="https://github.com/lqecho" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav><div class="site-footer-meta"><span>© 2026 lqecho</span><span>Design adapted from <a href="https://tingdeliu.github.io/" target="_blank" rel="noopener noreferrer">Tingde Liu</a></span><a href="../../assets/notes/LICENSE-TingdeLiu.txt">MIT License</a></div></div></footer></div><dialog class="article-lightbox" id="article-lightbox" aria-label="原图预览"><button class="article-lightbox-close" type="button" aria-label="关闭预览">×</button><figure><img src="" alt=""><figcaption></figcaption></figure></dialog><script src="../../assets/notes/article-ui.js" defer></script></body></html>
