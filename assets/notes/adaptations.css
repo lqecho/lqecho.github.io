@@ -282,4 +282,204 @@ html[data-theme="dark"] .reading-bot {
   .reading-bot.is-greeting .bot-heart { opacity: 1; }
   .reading-bot:is(:hover, :focus-visible) .bot-book { transform: none; }
 }
-@media print { .reading-bot, .ink-burst { display: none; } }
+/* The rover uses the existing gap between the research list and the footer. */
+.home-index-page .entry .home-map .home-directions { margin-bottom: 0; }
+.home-directions li a {
+  background: linear-gradient(var(--accent), var(--accent)) left bottom / 0 1px no-repeat;
+  transition: background-size .34s ease, color .18s ease;
+}
+.home-directions li a:is(:hover, :focus-visible) { background-size: 100% 1px; }
+.home-directions .taxonomy-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  transition: color .18s ease;
+}
+.home-directions .taxonomy-count::after {
+  content: "";
+  width: 14px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(0 44%, 76% 44%, 51% 9%, 60% 0, 100% 50%, 60% 100%, 51% 91%, 76% 56%, 0 56%);
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.home-directions a:is(:hover, :focus-visible) .taxonomy-count { color: var(--accent); }
+.home-directions a:is(:hover, :focus-visible) .taxonomy-count::after {
+  transform: translateX(0);
+  opacity: 1;
+}
+.home-directions .note-index-description span { display: inline-block; }
+.home-return {
+  position: relative;
+  height: 104px;
+  margin-bottom: -64px;
+  --label-width: 104px;
+}
+.return-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  pointer-events: none;
+  color: var(--muted);
+}
+.return-label {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  width: var(--label-width);
+  font-size: 14px;
+  pointer-events: auto;
+}
+.return-label span { font-size: 18px; color: var(--accent); transition: transform .2s ease; }
+.return-link:is(:hover, :focus-visible) { color: var(--accent); }
+.return-link:is(:hover, :focus-visible) .return-label span { transform: translateY(-4px); }
+.return-link:focus-visible { outline: 0; }
+.return-link:focus-visible .return-label { outline: 2px solid var(--accent); outline-offset: 3px; }
+.rover-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(100% - var(--label-width) - 90px);
+  transform: translateX(100%);
+}
+.book-rover {
+  --shell: #fffdf6;
+  --edge: #292a25;
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 86px;
+  height: 64px;
+  color: var(--edge);
+  pointer-events: auto;
+}
+.book-rover span, .book-rover ::before, .book-rover ::after { position: absolute; }
+.rover-base {
+  inset: auto 1px 9px;
+  height: 12px;
+  background: var(--shell);
+  border: 2px solid;
+  border-radius: 4px 6px 6px 4px;
+  box-shadow: inset 0 -3px #d9d7cc;
+}
+.rover-wheel {
+  bottom: 0;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  background: #484941;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.rover-wheel:last-child { left: 61px; }
+.rover-wheel::before {
+  content: "";
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--shell);
+  box-shadow: 0 -4px 0 -2px #edaa55;
+}
+.rover-books {
+  left: 5px;
+  bottom: 21px;
+  width: 34px;
+  height: 11px;
+  border: 2px solid;
+  border-radius: 3px;
+  background: #e8b567;
+  transform-origin: 50% 100%;
+  transition: transform .25s ease;
+}
+.rover-books::before, .rover-books::after {
+  content: "";
+  height: 10px;
+  border: 2px solid;
+  border-radius: 3px;
+}
+.rover-books::before { bottom: 100%; left: 1px; width: 32px; background: #d16c4b; }
+.rover-books::after { bottom: 17px; left: -3px; width: 29px; background: var(--shell); transform: rotate(-7deg); }
+.rover-head {
+  right: 6px;
+  bottom: 21px;
+  width: 39px;
+  height: 28px;
+  border: 2px solid;
+  border-radius: 11px 11px 8px 8px;
+  background: var(--shell);
+  transform-origin: 50% 100%;
+  transition: transform .25s ease;
+}
+.rover-head::before {
+  content: "";
+  top: -12px;
+  left: 13px;
+  width: 2px;
+  height: 11px;
+  background: var(--edge);
+  transform: rotate(-14deg);
+}
+.rover-head::after {
+  content: "";
+  top: -16px;
+  left: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: #edaa55;
+}
+.rover-eyes { inset: 3px; background: #2c322f; border-radius: 7px; }
+.rover-eyes::before {
+  content: "";
+  left: 9px;
+  top: 5px;
+  height: 7px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--shell);
+  box-shadow: 11px 0 var(--shell);
+  animation: bot-blink 5s infinite;
+}
+.rover-eyes::after {
+  content: "";
+  left: 12px;
+  bottom: 3px;
+  width: 6px;
+  height: 3px;
+  border: solid var(--shell);
+  border-width: 0 1px 1px;
+  border-radius: 0 0 6px 6px;
+}
+.return-link:is(:hover, :focus-visible) .rover-head { transform: rotate(7deg) translateY(-2px); }
+.return-link:is(:hover, :focus-visible) .rover-books { transform: rotate(-5deg); }
+html[data-theme="dark"] .book-rover { --shell: #e4e1d5; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-arriving { --drive-time: 3s; --turns: 12turn; }
+  .is-arriving .rover-track { animation: rover-drive var(--drive-time) cubic-bezier(.45,.04,.22,1); }
+  .is-arriving .rover-wheel { animation: rover-spin var(--drive-time) cubic-bezier(.45,.04,.22,1); }
+  .is-arriving .book-rover { animation: rover-bump .48s ease-in-out 6; }
+  @keyframes rover-drive {
+    from { transform: translateX(0); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes rover-spin { to { transform: rotate(var(--turns)); } }
+  @keyframes rover-bump { 50% { transform: translateY(-2px) rotate(-1deg); } }
+}
+@media (max-width: 640px) {
+  .home-return { --label-width: 90px; }
+  .home-directions .taxonomy-count::after { display: none; }
+  .is-arriving { --drive-time: 1.8s; --turns: 4turn; }
+  .is-arriving .book-rover { animation-iteration-count: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .return-link:is(:hover, :focus-visible) .rover-head,
+  .return-link:is(:hover, :focus-visible) .rover-books,
+  .return-link:is(:hover, :focus-visible) .return-label span { transform: none; }
+}
+@media print { .reading-bot, .ink-burst, .home-return { display: none; } }

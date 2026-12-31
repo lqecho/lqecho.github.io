@@ -39,6 +39,22 @@
   }
   document.addEventListener('pointerdown', showSparks, { passive: true });
 
+  const returnLink = document.querySelector('.return-link');
+  if (returnLink) {
+    returnLink.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      document.querySelector('.article-brand').focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    });
+    if (window.IntersectionObserver && !reducedMotion.matches) {
+      const observer = new IntersectionObserver(([entry]) => {
+        returnLink.classList.toggle('is-arriving', entry.isIntersecting && !reducedMotion.matches);
+      });
+      observer.observe(returnLink);
+    }
+  }
+
   if (!bot) return;
   let greetingTimer;
   bot.addEventListener('click', () => {
