@@ -6,3 +6,280 @@
 .taxonomy-count{flex-shrink:0;color:var(--muted);font-size:13px}.taxonomy-empty{color:var(--muted);font-size:14px;line-height:1.8}.library-sections{margin-bottom:48px}.library-sections h2{font-size:23px;margin:0 0 12px!important;line-height:1.5}.library-sections h2 span{color:var(--muted);font-size:13px;font-weight:400;margin-left:8px}.article-page .home-domain .paper-list li a{white-space:normal;line-height:1.8}.local-review-workspace{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule)}.local-review-workspace code{overflow-wrap:anywhere;white-space:normal}.review-table-scroll{overflow-x:auto}
 
 .article-page .article-masthead .site-mark{display:block;width:44px;height:44px}.site-mark-bookmark{fill:var(--accent)}.article-page .article-masthead .article-brand:hover .site-mark{color:var(--accent)}
+
+/* The homepage reader is drawn at a fixed ratio, scaled as a unit on phones. */
+.home-hero:has(.reading-bot) { position: relative; }
+.reading-bot {
+  --shell: #fffdf6;
+  --edge: #292a25;
+  --screen: #2c322f;
+  --cheek: #de886a;
+  --bookmark: #c35b38;
+  position: absolute;
+  right: 1%;
+  top: 7px;
+  width: 120em;
+  height: 104em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--edge);
+  font-size: 1.15px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="dark"] .reading-bot {
+  --shell: #e4e1d5;
+  --screen: #20241f;
+  --bookmark: #d8714c;
+}
+.reading-bot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.reading-bot span { position: absolute; display: block; }
+.bot-shadow {
+  left: 21em;
+  bottom: 1em;
+  width: 78em;
+  height: 6em;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: .14;
+}
+.bot-body { inset: 0; transform-origin: 50% 89%; }
+.bot-head {
+  top: 16em;
+  left: 24em;
+  width: 72em;
+  height: 53em;
+  border: 2.3em solid;
+  border-radius: 21em 21em 18em 18em;
+  background: var(--shell);
+  box-shadow: inset 0 -4em #d9d7cc;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% 95%;
+  transition: transform .2s ease-out;
+}
+.bot-head::before, .bot-head::after {
+  content: "";
+  position: absolute;
+  top: 17em;
+  width: 7em;
+  height: 16em;
+  border: 2.3em solid;
+  background: var(--bookmark);
+}
+.bot-head::before { right: 100%; border-radius: 5em 0 0 5em; }
+.bot-head::after { left: 100%; border-radius: 0 5em 5em 0; }
+.bot-antenna {
+  left: 32em;
+  bottom: 100%;
+  height: 10em;
+  width: 2.4em;
+  background: var(--edge);
+  transform-origin: bottom;
+  animation: bot-sway 4s ease-in-out infinite alternate;
+}
+.bot-antenna::before {
+  content: "";
+  position: absolute;
+  left: -3.8em;
+  top: -7em;
+  width: 10em;
+  height: 10em;
+  border: 2em solid;
+  border-radius: 50%;
+  background: #edaa55;
+}
+.bot-screen {
+  inset: 5em 6em 8em;
+  border-radius: 15em;
+  background: var(--screen);
+}
+.bot-screen::before {
+  content: "";
+  position: absolute;
+  bottom: 8em;
+  left: 6em;
+  width: 8em;
+  height: 4em;
+  border-radius: 50%;
+  background: var(--cheek);
+  box-shadow: 35em 0 var(--cheek);
+}
+.bot-eyes {
+  inset: 9em 13em auto;
+  height: 12em;
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform .13s ease-out;
+}
+.bot-eyes span {
+  width: 6em;
+  height: 12em;
+  border-radius: 5em;
+  background: #fffdf4;
+  animation: bot-blink 5.2s infinite;
+}
+.bot-eyes span:last-child { right: 0; }
+.bot-smile {
+  left: 22em;
+  top: 21em;
+  width: 11em;
+  height: 6em;
+  border: solid #fffdf4;
+  border-width: 0 2em 2em;
+  border-radius: 0 0 7em 7em;
+}
+.bot-book {
+  left: 20em;
+  bottom: 6em;
+  width: 80em;
+  height: 37em;
+  transform-origin: 50% 85%;
+  transition: transform .25s ease;
+}
+.bot-book span {
+  top: 0;
+  width: 41em;
+  height: 35em;
+  border: 2.3em solid;
+  border-radius: 3em 5em 3em 3em;
+  background: var(--shell);
+  box-shadow: 0 3em 0 -1em var(--bookmark), 0 4em 0 -1em var(--edge);
+  transform: skewY(8deg);
+}
+.bot-book span:last-child { right: 0; transform: skewY(-8deg); }
+.bot-book span::after {
+  content: "";
+  position: absolute;
+  inset: 8em 7em 9em;
+  background: repeating-linear-gradient(to bottom, var(--edge) 0 1.4em, transparent 1.4em 6em);
+  opacity: .46;
+}
+.bot-book::after {
+  content: "";
+  position: absolute;
+  left: 42em;
+  top: 3em;
+  width: 7em;
+  height: 14em;
+  background: var(--bookmark);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+.bot-hand {
+  top: 70em;
+  width: 16em;
+  height: 14em;
+  border: 2.3em solid;
+  border-radius: 50%;
+  background: var(--shell);
+  box-shadow: inset 0 -2em #d9d7cc;
+}
+.bot-left { left: 13em; transform: rotate(25deg); }
+.bot-right { right: 13em; transform: rotate(-25deg); }
+.bot-heart {
+  right: 5em;
+  top: 8em;
+  width: 12em;
+  height: 12em;
+  background: var(--accent);
+  opacity: 0;
+  transform: rotate(45deg);
+}
+.bot-heart::before, .bot-heart::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+}
+.bot-heart::before { left: -50%; right: 50%; }
+.bot-heart::after { top: -50%; bottom: 50%; }
+.reading-bot:is(:hover, :focus-visible) .bot-book { transform: rotate(-3deg); }
+.reading-bot.is-greeting .bot-body { animation: bot-hop .7s ease-out; }
+.reading-bot.is-greeting .bot-right { animation: bot-wave .85s ease-in-out; }
+.reading-bot.is-greeting .bot-eyes span {
+  height: 7em;
+  width: 10em;
+  background: transparent;
+  border: solid #fffdf4;
+  border-width: 2em 2em 0;
+  border-radius: 8em 8em 0 0;
+  animation: none;
+}
+.reading-bot.is-greeting .bot-heart { animation: bot-love 1s ease-out; }
+@keyframes bot-sway {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(10deg); }
+}
+@keyframes bot-blink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(.1); }
+}
+@keyframes bot-hop {
+  20% { transform: translateY(2em) scaleY(.97); }
+  48% { transform: translateY(-9em) rotate(-4deg); }
+  80% { transform: translateY(1em); }
+}
+@keyframes bot-wave {
+  20%, 72% { transform: translate(12em, -18em) rotate(-15deg); }
+  35%, 60% { transform: translate(16em, -25em) rotate(-60deg); }
+  48% { transform: translate(10em, -22em) rotate(-5deg); }
+}
+@keyframes bot-love {
+  0% { opacity: 0; transform: translateY(8em) rotate(45deg) scale(.4); }
+  25%, 65% { opacity: 1; transform: translateY(-5em) rotate(45deg); }
+  100% { opacity: 0; transform: translateY(-20em) rotate(45deg) scale(.65); }
+}
+@media (max-width: 760px) {
+  .home-hero:has(.reading-bot) > div { padding-right: 95px; }
+  .home-hero:has(.reading-bot) .home-lede { text-wrap: balance; }
+  .reading-bot { top: 13px; right: 0; font-size: .78px; }
+}
+@media (max-width: 360px) {
+  .home-hero:has(.reading-bot) > div { padding-right: 78px; }
+  .reading-bot { font-size: .65px; top: 19px; }
+}
+
+/* Click feedback is a transient, non-interactive layer. */
+.ink-burst {
+  position: fixed;
+  z-index: 24;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: var(--accent);
+}
+.ink-burst::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
+  border: 1px solid;
+  border-radius: 50%;
+  animation: ink-ring .4s ease-out both;
+}
+.ink-burst span {
+  position: absolute;
+  top: -5.5px;
+  left: -5.5px;
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+  animation: ink-spark .6s cubic-bezier(.2,.56,.24,1) both;
+}
+.ink-burst span:nth-child(2n) { border-radius: 50%; clip-path: none; width: 5px; height: 5px; top: -2.5px; left: -2.5px; }
+.ink-burst span:nth-child(3n) { color: #d89542; }
+@keyframes ink-ring {
+  from { opacity: .65; transform: scale(.15); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+@keyframes ink-spark {
+  0% { opacity: .9; transform: scale(.5); }
+  36% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(65deg) scale(.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-burst { display: none; }
+  .reading-bot.is-greeting .bot-heart { opacity: 1; }
+  .reading-bot:is(:hover, :focus-visible) .bot-book { transform: none; }
+}
+@media print { .reading-bot, .ink-burst { display: none; } }
